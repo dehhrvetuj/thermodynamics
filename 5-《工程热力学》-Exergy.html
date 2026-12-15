@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Thermodynamics — Exergy</title>
+
+  <!-- Reveal.js & KaTeX via CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+
+  <style>
+    /* ==========================================================================
+       01. Design Tokens (:root 变量)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f7fa;
+      --bg-card: #ffffff;
+      --navy: #0f2942;
+      --navy-light: #1e4268;
+      --teal: #0d7a71;
+      --teal-soft: #e6f4f2;
+      --amber: #c96a1b;
+      --amber-soft: #fdf3e7;
+      --crimson: #b82937;
+      --crimson-soft: #fbecef;
+      --text-main: #1b2836;
+      --text-muted: #526477;
+      --border: #d8e1eb;
+    }
+
+    /* ==========================================================================
+       02. Base & Reveal Container (全局基础与 Reveal 容器)
+       ========================================================================== */
+    body,
+    .reveal {
+      background-color: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+    }
+
+    .reveal {
+      background-color: transparent;
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* ==========================================================================
+       03. Slide Skeleton (通用页眉、正文、页脚骨架)
+       ========================================================================== */
+    .reveal .slides section {
+      text-align: left;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 36px 52px 54px 52px;
+      /* 必须保留 !important 以覆盖 Reveal 默认的 display: block 布局，确保页脚沉底 */
+      display: flex !important;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+      line-height: 1.18;
+    }
+
+    .slide-subtitle {
+      font-size: 17px;
+      color: var(--text-muted);
+      margin: 6px 0 0 0;
+      line-height: 1.35;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #7b8c9e;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       04. Reusable Components (网格、卡片、公式框、徽章、表格、提示条)
+       ========================================================================== */
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+    }
+
+    .card-navy {
+      border-top: 4px solid var(--navy);
+    }
+
+    .card-teal {
+      border-top: 4px solid var(--teal);
+    }
+
+    .card-amber {
+      border-top: 4px solid var(--amber);
+    }
+
+    .card-crimson {
+      border-top: 4px solid var(--crimson);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 8px 0;
+    }
+
+    .card p {
+      font-size: 15.5px;
+      line-height: 1.45;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    /* Formula Boxes */
+    .formula-box {
+      background: #f0f5fa;
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 19px;
+      margin: 8px 0;
+    }
+
+    .formula-teal {
+      background: var(--teal-soft);
+      border-left-color: var(--teal);
+    }
+
+    .formula-crimson {
+      background: var(--crimson-soft);
+      border-left-color: var(--crimson);
+    }
+
+    .formula-amber {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    /* Badges & Big Numbers */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge-crimson {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    .badge-navy {
+      background: #e3ecf5;
+      color: var(--navy);
+    }
+
+    .big-num {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      margin: 8px 0 4px 0;
+    }
+
+    /* Tables & Callouts */
+    table.styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+      font-size: 16px;
+    }
+
+    table.styled-table th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 13px 16px;
+      font-weight: 600;
+    }
+
+    table.styled-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.styled-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .callout-bar {
+      background: #eef4fa;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 15px;
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       05. Slide Variants (封面页、推导页、插入/专题页专用样式)
+       ========================================================================== */
+    /* --- 5A. Cover Slide (Slide 01) --- */
+    section.cover-slide {
+      background: linear-gradient(135deg, #0c2238 0%, #163d61 60%, #0d6962 100%);
+      color: #ffffff;
+      justify-content: center !important;
+      padding: 60px 72px !important;
+    }
+
+    .cover-slide .cover-tag {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #6ee7dc;
+      margin-bottom: 16px;
+    }
+
+    .cover-slide h1 {
+      font-size: 64px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 16px 0;
+      letter-spacing: -0.5px;
+    }
+
+    .cover-slide .cover-lead {
+      font-size: 26px;
+      font-weight: 400;
+      color: #d9e8f5;
+      margin: 0 0 36px 0;
+    }
+
+    .cover-question {
+      background: rgba(255, 255, 255, 0.1);
+      border-left: 4px solid #6ee7dc;
+      padding: 18px 24px;
+      border-radius: 8px;
+      font-size: 21px;
+      color: #ffffff;
+      max-width: 720px;
+    }
+
+    /* --- 5B. Derivation Slides (Slides 13–14) --- */
+    .exergy-derivation .derivation-grid {
+      display: grid;
+      grid-template-columns: 32% 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .exergy-derivation .derivation-grid img {
+      width: 100%;
+      height: 365px;
+      object-fit: contain;
+    }
+
+    .exergy-derivation .derivation-steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .exergy-derivation .card {
+      padding: 11px 17px;
+    }
+
+    .exergy-derivation .card h3 {
+      font-size: 19px;
+      margin: 0 0 4px;
+    }
+
+    .exergy-derivation .card p,
+    .exergy-derivation .derivation-result p {
+      font-size: 17px;
+      line-height: 1.3;
+      margin: 3px 0;
+    }
+
+    .exergy-derivation .eq {
+      font: italic 22px/1.2 Georgia, serif;
+      color: var(--navy);
+      margin: 4px 0;
+    }
+
+    .exergy-derivation sub {
+      font-size: 0.7em;
+      vertical-align: sub;
+    }
+
+    .exergy-derivation .derivation-result {
+      border-left: 4px solid var(--teal);
+      border-radius: 7px;
+      background: var(--teal-soft);
+      padding: 9px 20px;
+    }
+
+    /* --- 5C. Inserted Thematic Slides Base & Token Mapping (Slides 16–21) --- */
+    .reveal .slides section.inserted-slide {
+      /* 局部色彩变量映射到全局 Design Tokens */
+      --color-ink: var(--navy);
+      --color-muted: var(--text-muted);
+      --color-teal: var(--teal);
+      --color-teal-bg: var(--teal-soft);
+      --color-orange: var(--amber);
+      --color-orange-bg: var(--amber-soft);
+      --color-red: var(--crimson);
+      --color-red-bg: var(--crimson-soft);
+      --color-line: var(--border);
+      --color-header-bg: #e8eef4;
+      --color-surface: var(--bg-card);
+      --color-panel-muted: #e8eef4;
+      --color-blue: #447bb5;
+
+      padding-top: 27px;
+      padding-bottom: 38px;
+    }
+
+    .reveal .slides section.inserted-slide .slide-header {
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+    }
+
+    .reveal .slides section.inserted-slide .slide-title {
+      font-size: 30px;
+      line-height: 1.13;
+    }
+
+    .reveal .slides section.inserted-slide .slide-subtitle {
+      font-size: 15px;
+      line-height: 1.34;
+      margin-top: 5px;
+    }
+
+    .reveal .slides section.inserted-slide .slide-body {
+      justify-content: flex-start;
+      gap: 0;
+      min-height: 0;
+    }
+
+    .reveal .slides section.inserted-slide .insert-content {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    .reveal .slides section.inserted-slide .insert-content main {
+      margin: 0;
+      min-height: 0;
+    }
+
+    .reveal .slides section.inserted-slide .insert-content .insert-source-footer {
+      margin: 0;
+    }
+
+    .reveal .slides section.inserted-slide .slide-footer {
+      margin-top: 6px;
+    }
+
+    .reveal .slides section.inserted-slide .insert-content .katex {
+      font-size: 1em;
+    }
+
+    /* Shared elements across inserted slides (converged from original + integration overrides) */
+    .reveal .slides section.inserted-slide .columns {
+      display: grid;
+      gap: 16px;
+      margin-top: 8px;
+      align-items: start;
+    }
+
+    .reveal .slides section.inserted-slide .panel h2 {
+      font-size: 20px;
+      margin: 0 0 7px;
+      line-height: 1.2;
+      color: var(--color-ink);
+    }
+
+    .reveal .slides section.inserted-slide .step {
+      margin: 0 0 7px;
+    }
+
+    .reveal .slides section.inserted-slide .step-label {
+      font-size: 15px;
+      color: var(--color-muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .reveal .slides section.inserted-slide .equation {
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .reveal .slides section.inserted-slide .comparison-card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .reveal .slides section.inserted-slide .comparison-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 270px;
+      object-fit: contain;
+    }
+
+    .reveal .slides section.inserted-slide .conclusion {
+      margin-top: 8px;
+      border-top: 1px solid var(--color-line);
+      padding-top: 7px;
+    }
+
+    .reveal .slides section.inserted-slide .note {
+      font-size: 14px;
+      color: var(--color-muted);
+      margin-top: 9px;
+      line-height: 1.3;
+    }
+
+    .reveal .slides section.inserted-slide .note-text {
+      font-size: 15px;
+      color: var(--color-muted);
+      line-height: 1.3;
+    }
+
+    .reveal .slides section.inserted-slide .takeaway {
+      margin-top: 8px;
+      padding: 9px 14px;
+      background-color: var(--color-teal-bg);
+      border-left: 5px solid var(--color-teal);
+      font-size: 19px;
+      line-height: 1.3;
+      font-weight: 600;
+    }
+
+    /* Variant: .insert-lost (Slide 16) */
+    .reveal .slides section.inserted-slide.insert-lost .columns {
+      grid-template-columns: 1.02fr 1fr;
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .result-box {
+      border-left: 5px solid var(--color-teal);
+      background-color: var(--color-teal-bg);
+      padding: 8px 12px;
+      margin-top: 6px;
+      font-size: 19px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .comparison-card svg {
+      max-height: 280px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .conclusion {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .law {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--color-teal);
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .takeaway {
+      background-color: transparent;
+      border-left: none;
+      padding: 0;
+      margin-top: 0;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .takeaway strong {
+      color: var(--color-orange);
+    }
+
+    /* Variant: .insert-closed (Slide 17) */
+    .reveal .slides section.inserted-slide.insert-closed .columns {
+      grid-template-columns: 1.13fr 1fr;
+    }
+
+    .reveal .slides section.inserted-slide.insert-closed .diagram-note {
+      font-size: 13px;
+      color: var(--color-muted);
+      line-height: 1.35;
+      margin-top: 5px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-closed .conclusion {
+      display: block;
+    }
+
+    .reveal .slides section.inserted-slide.insert-closed .final-equation {
+      text-align: center;
+      font-size: 19px;
+      background-color: var(--color-teal-bg);
+      padding: 8px 10px;
+      border-left: 5px solid var(--color-teal);
+    }
+
+    .reveal .slides section.inserted-slide.insert-closed .compact-equation {
+      font-size: 19px;
+      color: var(--color-teal);
+      font-weight: 700;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Migrated from inline <style> inside Slide 16 & Slide 17 (.panel flex layout) */
+    .reveal .slides section.inserted-slide.insert-lost .panel,
+    .reveal .slides section.inserted-slide.insert-closed .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-lost .panel > h2,
+    .reveal .slides section.inserted-slide.insert-closed .panel > h2 {
+      margin: 0;
+    }
+
+    /* Variant: .insert-three (Slide 18) */
+    .reveal .slides section.inserted-slide.insert-three table.balance-table {
+      width: 100%;
+      margin: 8px 0 0;
+      border-collapse: separate;
+      border-spacing: 0;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      overflow: hidden;
+      table-layout: fixed;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-table col:first-child {
+      width: 22%;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-table col:nth-child(2) {
+      width: 43%;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-table col:last-child {
+      width: 35%;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-table th {
+      background-color: var(--color-header-bg);
+      font-size: 16px;
+      color: var(--color-muted);
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-table td {
+      padding: 14px 12px;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--color-line);
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-table tr:last-child td {
+      border-bottom: 0;
+      background-color: var(--color-teal-bg);
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .balance-name {
+      font-weight: 700;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .equation {
+      white-space: normal;
+      font-size: 19px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .principle {
+      font-size: 17px;
+      line-height: 1.3;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .status-conserved {
+      color: var(--color-teal);
+      font-weight: 700;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .status-generated {
+      color: var(--color-orange);
+      font-weight: 700;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .status-destroyed {
+      color: var(--color-red);
+      font-weight: 700;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .note {
+      margin-top: 16px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .takeaway {
+      font-size: 19px;
+      margin-top: 10px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-three .takeaway-label {
+      display: block;
+      color: var(--color-teal);
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+
+    /* Variant: .insert-cool (Slides 19–21) */
+    .reveal .slides section.inserted-slide.insert-cool .text-teal {
+      color: var(--color-teal);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .text-red {
+      color: var(--color-red);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .columns {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .panel {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .common-states-box {
+      margin-top: 5px;
+      padding: 9px 15px;
+      background-color: var(--color-panel-muted);
+      border-radius: 10px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .common-states-box h2 {
+      font-size: 20px;
+      margin-bottom: 3px;
+      color: var(--color-ink);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .common-states-box .equation {
+      margin: 4px 0;
+      font-size: 19px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .insert-content main > svg {
+      width: 100%;
+      height: auto;
+      max-height: 330px;
+      object-fit: contain;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .chart-section {
+      margin-top: 6px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .bar-label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .bar-track {
+      display: flex;
+      height: 35px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 4px 0 7px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .bar-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-surface);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .segment-work {
+      background-color: var(--color-teal);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .segment-heat {
+      background-color: var(--color-blue);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .segment-loss {
+      background-color: var(--color-red);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .ratio-work {
+      flex: 66.09;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .ratio-heat {
+      flex: 149.31;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .ratio-full {
+      flex: 1;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .chart-legend {
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .chart-legend strong {
+      color: var(--color-ink);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .chart-legend strong.text-teal {
+      color: var(--color-teal);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .chart-legend strong.text-red {
+      color: var(--color-red);
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .result-equation {
+      text-align: center;
+      font-size: 22px;
+      margin-top: 5px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool .insert-source-footer .note-text {
+      font-size: 13.5px;
+    }
+
+    /* Migrated from inline <style> inside Slide 20 (scoped strictly via data-slide="20") */
+    .reveal .slides section.inserted-slide.insert-cool[data-slide="20"] .common-states-box,
+    .reveal .slides section.inserted-slide.insert-cool[data-slide="20"] .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool[data-slide="20"] .common-states-box h2,
+    .reveal .slides section.inserted-slide.insert-cool[data-slide="20"] .panel h2 {
+      margin-bottom: 4px;
+    }
+
+    .reveal .slides section.inserted-slide.insert-cool[data-slide="20"] .equation {
+      margin: 0;
+      line-height: 1.1;
+    }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ==================== SLIDE 01 / 24: Cover — Exergy ==================== -->
+      <section class="cover-slide">
+        <div class="cover-tag">ENGINEERING THERMODYNAMICS</div>
+        <h1>EXERGY</h1>
+        <p class="cover-lead">The Work Potential of Energy</p>
+        <div class="cover-question">
+          Core Question: <strong>How much useful work can we obtain?</strong>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 02 / 24: Why Do We Need Exergy? ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Energy and Work</div>
+          <h2 class="slide-title">Why do we need exergy?</h2>
+          <p class="slide-subtitle">Each example transfers <strong>100 kJ</strong> of energy into an environment at $T_0 = 300\text{ K}$. How much useful work can we obtain?</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-teal">
+              <span class="badge badge-teal">100 kJ · ELECTRICITY</span>
+              <div class="big-num" style="color: var(--teal);">100 kJ</div>
+              <p><strong>100% work potential.</strong> Electrical work can be converted directly into shaft or mechanical work without thermodynamic loss.</p>
+            </div>
+            <div class="card card-amber">
+              <span class="badge badge-amber">100 kJ · HEAT AT 1000 K</span>
+              <div class="big-num" style="color: var(--amber);">70 kJ</div>
+              <p>Available from a high-temperature reservoir at $1000\text{ K}$ via a reversible heat engine.</p>
+            </div>
+            <div class="card card-crimson">
+              <span class="badge badge-crimson">100 kJ · HEAT AT 305 K</span>
+              <div class="big-num" style="color: var(--crimson);">1.64 kJ</div>
+              <p>Available from a reservoir just $5\text{ K}$ above environment temperature.</p>
+            </div>
+          </div>
+          <div class="callout-bar">
+            First Law sees <strong>100 kJ = 100 kJ = 100 kJ</strong> (quantity). Second Law &amp; <strong>Exergy</strong> capture the <strong>quality</strong> (work potential) of energy.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>02</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 03 / 24: Work Depends on the Process Path ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Process Path</div>
+          <h2 class="slide-title">Work depends on the process path</h2>
+          <p class="slide-subtitle">The work transferred in a process depends on both the end states and the path connecting them.</p>
+        </div>
+        <div class="slide-body">
+          <div class="card" style="padding: 16px;">
+            <svg viewBox="0 0 820 220">
+              <defs>
+                <marker id="arrowNavy" markerHeight="6" markerWidth="6" orient="auto" refX="8" refY="5" viewBox="0 0 10 10">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2942"></path>
+                </marker>
+                <marker id="arrowTeal" markerHeight="6" markerWidth="6" orient="auto" refX="8" refY="5" viewBox="0 0 10 10">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d7a71"></path>
+                </marker>
+                <marker id="arrowAmber" markerHeight="6" markerWidth="6" orient="auto" refX="8" refY="5" viewBox="0 0 10 10">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96a1b"></path>
+                </marker>
+              </defs>
+              <!-- Axes -->
+              <line marker-end="url(#arrowNavy)" stroke="#526477" stroke-width="2" x1="60" x2="340" y1="190" y2="190"></line>
+              <line marker-end="url(#arrowNavy)" stroke="#526477" stroke-width="2" x1="60" x2="60" y1="190" y2="25"></line>
+              <text fill="#1b2836" font-size="15" font-weight="700" x="348" y="195">V</text>
+              <text fill="#1b2836" font-size="15" font-weight="700" x="40" y="25">p</text>
+              <!-- Reversible Path (Upper, larger area) -->
+              <path d="M 105 55 Q 190 65 295 150" fill="none" marker-end="url(#arrowTeal)" stroke="#0d7a71" stroke-width="3.5"></path>
+              <text fill="#0d7a71" font-size="14" font-weight="700" x="195" y="66">Reversible Path (Max Work)</text>
+              <!-- Irreversible / Alternative Path -->
+              <path d="M 105 55 Q 160 140 295 150" fill="none" marker-end="url(#arrowAmber)" stroke="#c96a1b" stroke-dasharray="6,5" stroke-width="2.5"></path>
+              <text fill="#c96a1b" font-size="13.5" font-weight="600" x="115" y="152">Actual Path</text>
+              <!-- End States -->
+              <circle cx="105" cy="55" fill="#0f2942" r="7"></circle>
+              <text fill="#0f2942" font-size="14" font-weight="700" x="118" y="48">Initial State (1)</text>
+              <circle cx="295" cy="150" fill="#0d7a71" r="7"></circle>
+              <text fill="#0d7a71" font-size="14" font-weight="700" x="235" y="176">Final / Dead State (0)</text>
+              <!-- Process Summary Flow Blocks -->
+              <rect fill="#f0f5fa" height="48" rx="8" stroke="#d8e1eb" width="390" x="400" y="25"></rect>
+              <text fill="#1b2836" font-size="15" x="418" y="54"><tspan fill="#0f2942" font-weight="700">1. Initial State:</tspan> Where the system starts ($p, T, c, z$)</text>
+              <rect fill="#e6f4f2" height="48" rx="8" stroke="#0d7a71" width="390" x="400" y="86"></rect>
+              <text fill="#1b2836" font-size="15" x="418" y="115"><tspan fill="#0d7a71" font-weight="700">2. Process Path:</tspan> How the system changes</text>
+              <rect fill="#f0f5fa" height="48" rx="8" stroke="#d8e1eb" width="390" x="400" y="147"></rect>
+              <text fill="#1b2836" font-size="15" x="418" y="176"><tspan fill="#0f2942" font-weight="700">3. Final State:</tspan> Equilibrium with environment</text>
+            </svg>
+          </div>
+          <div class="callout-bar">
+            What happens if we let the system come to equilibrium with the environment? <strong>A reversible path maximizes useful work</strong> for the specified constraints.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>03</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 04 / 24: The Dead State ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Reference Environment</div>
+          <h2 class="slide-title">The dead state</h2>
+          <p class="slide-subtitle">Exergy is always evaluated relative to a specified reference environment.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-navy">
+              <span class="badge badge-navy">SYSTEM AT DEAD STATE</span>
+              <h3 style="margin-top: 10px;">Complete Equilibrium</h3>
+              <div class="formula-box">
+                $$T = T_0, \qquad p = p_0$$
+                $$c = 0, \qquad z = 0$$
+              </div>
+              <p>• Thermal equilibrium ($T = T_0$) &amp; mechanical equilibrium ($p = p_0$)<br />
+                 • At rest ($c = 0$) at the reference elevation ($z = 0$)<br />
+                 • Full equilibrium also includes chemical equilibrium.</p>
+            </div>
+            <div class="card card-teal">
+              <span class="badge badge-teal">REFERENCE ENVIRONMENT</span>
+              <h3 style="margin-top: 10px;">Large, Uniform Surroundings</h3>
+              <div class="formula-box formula-teal">
+                $$\text{Reference Temperature: } T_0$$
+                $$\text{Reference Pressure: } p_0$$
+              </div>
+              <p>• Intensive properties ($T_0, p_0$) remain constant during interactions.<br />
+                 • At rest at the reference elevation.<br />
+                 • <strong>A system in the dead state has zero exergy ($X = 0$).</strong></p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>04</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 05 / 24: Useful Work and Surroundings Work ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Useful Work</div>
+          <h2 class="slide-title">Useful work and surroundings work</h2>
+          <p class="slide-subtitle">As the piston rises, the gas must do work to push back the atmosphere at pressure $p_0$.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="grid-template-columns: 0.95fr 1.25fr;">
+            <div class="card" style="display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 320 270" width="290">
+                <defs>
+                  <linearGradient id="gasFill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#ffd8c9"></stop>
+                    <stop offset="100%" stop-color="#f28b70"></stop>
+                  </linearGradient>
+                  <marker id="redArr" markerHeight="6" markerWidth="6" orient="auto" refX="8" refY="5" viewBox="0 0 10 10">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#b82937"></path>
+                  </marker>
+                  <marker id="blueArr" markerHeight="6" markerWidth="6" orient="auto" refX="8" refY="5" viewBox="0 0 10 10">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2942"></path>
+                  </marker>
+                </defs>
+                <!-- Atmosphere Pressure Arrows -->
+                <text fill="#0f2942" font-size="14" font-weight="700" text-anchor="middle" x="160" y="24">Atmosphere at p₀</text>
+                <line marker-end="url(#blueArr)" stroke="#0f2942" stroke-width="2" x1="120" x2="120" y1="34" y2="75"></line>
+                <line marker-end="url(#blueArr)" stroke="#0f2942" stroke-width="2" x1="200" x2="200" y1="34" y2="75"></line>
+                <!-- Cylinder Walls -->
+                <path d="M 75 50 L 75 245 L 245 245 L 245 50" fill="none" stroke="#455566" stroke-width="8"></path>
+                <!-- Gas Volume & Initial State Reference -->
+                <rect fill="url(#gasFill)" height="111" width="162" x="79" y="130"></rect>
+                <line stroke="#7a2e1d" stroke-dasharray="5,4" stroke-width="1.5" x1="79" x2="241" y1="175" y2="175"></line>
+                <text fill="#4a160b" font-size="16" font-weight="700" text-anchor="middle" x="160" y="212">Gas (V₁ → V₂)</text>
+                <!-- Piston & Rod -->
+                <rect fill="#c9a27e" height="22" stroke="#1b2836" stroke-width="1.5" width="162" x="79" y="108"></rect>
+                <rect fill="#c9a27e" height="63" stroke="#1b2836" stroke-width="1.5" width="20" x="150" y="45"></rect>
+                <!-- Upward Motion Indicator -->
+                <line marker-end="url(#redArr)" stroke="#b82937" stroke-width="3" x1="268" x2="268" y1="165" y2="105"></line>
+                <text fill="#b82937" font-size="13" font-weight="700" x="276" y="140">Rises</text>
+              </svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px; justify-content: center;">
+              <div class="card card-amber">
+                <h3>Surroundings Work ($W_{\text{surr}}$)</h3>
+                <p>Work done solely to displace the ambient atmosphere—unavailable for useful tasks:</p>
+                <div class="formula-box formula-amber">
+                  $$W_{\text{surr}} = p_0 (V_2 - V_1)$$
+                </div>
+              </div>
+              <div class="card card-teal">
+                <h3>Useful Work ($W_u$)</h3>
+                <p>Net work delivered by the system beyond displacing the environment:</p>
+                <div class="formula-box formula-teal">
+                  $$W_u = W - W_{\text{surr}} = W - p_0 (V_2 - V_1)$$
+                </div>
+              </div>
+              <div class="callout-bar">
+                Sign convention: Use a <strong>positive sign</strong> for work out of the system ($W &gt; 0$).
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>05</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 06 / 24: Exergy Is Maximum Useful Work ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">System Exergy</div>
+          <h2 class="slide-title">Exergy is maximum useful work</h2>
+          <p class="slide-subtitle">The exergy of a system is the useful work it can deliver as it reaches the dead state reversibly, interacting only with the reference environment.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-navy">
+              <span class="badge badge-navy">PILLAR 01</span>
+              <h3 style="margin-top: 12px; font-size: 22px;">MAXIMUM</h3>
+              <p>Represents the upper bound on useful work output from the best theoretically possible process.</p>
+            </div>
+            <div class="card card-teal">
+              <span class="badge badge-teal">PILLAR 02</span>
+              <h3 style="margin-top: 12px; font-size: 22px;">REVERSIBLE</h3>
+              <p>The process operates without irreversibilities and generates zero entropy ($S_{\text{gen}} = 0$).</p>
+            </div>
+            <div class="card card-amber">
+              <span class="badge badge-amber">PILLAR 03</span>
+              <h3 style="margin-top: 12px; font-size: 22px;">DEAD STATE</h3>
+              <p>The process continues until the system reaches complete equilibrium ($T_0, p_0$) with the environment.</p>
+            </div>
+          </div>
+          <div class="callout-bar" style="text-align: center; font-size: 16.5px;">
+            Key Property Result: For a fixed reference environment, <strong>exergy is a state property</strong>—it depends only on the system state.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>06</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 07 / 24: Mechanical Energy and Useful Work ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Mechanical Energy</div>
+          <h2 class="slide-title">Mechanical energy and useful work</h2>
+          <p class="slide-subtitle">Mechanical forms of energy have an exergy factor of 1, whereas thermal energy depends on temperature.</p>
+        </div>
+        <div class="slide-body">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Energy Form</th>
+                <th>Energy</th>
+                <th>Exergy</th>
+                <th>Exergy Factor</th>
+                <th>Interpretation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Useful work</strong></td>
+                <td>$W_u$</td>
+                <td>$W_u$</td>
+                <td><span class="badge badge-teal">1</span></td>
+                <td>Can be fully converted into useful work.</td>
+              </tr>
+              <tr>
+                <td><strong>Kinetic energy</strong></td>
+                <td>$\frac{1}{2} m c^2$</td>
+                <td>$\frac{1}{2} m c^2$</td>
+                <td><span class="badge badge-teal">1</span></td>
+                <td>Measured relative to the stationary environment ($c_0 = 0$).</td>
+              </tr>
+              <tr>
+                <td><strong>Potential energy</strong></td>
+                <td>$m g z$</td>
+                <td>$m g z$</td>
+                <td><span class="badge badge-teal">1</span></td>
+                <td>Measured relative to the reference elevation ($z_0 = 0$).</td>
+              </tr>
+              <tr style="background: #fdf8f2;">
+                <td><strong>Heat at $T &gt; T_0$</strong></td>
+                <td>$Q$</td>
+                <td>$Q\left(1 - \frac{T_0}{T}\right)$</td>
+                <td><span class="badge badge-amber">$1 - \frac{T_0}{T} &lt; 1$</span></td>
+                <td>Depends on source temperature $T$ (Carnot limit).</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout-bar">
+            Next: How much of a heat transfer $Q$ at temperature $T$ can actually become useful work?
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>07</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 08 / 24: The Carnot Limit on Useful Work ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Heat Transfer</div>
+          <h2 class="slide-title">The Carnot limit on useful work</h2>
+          <p class="slide-subtitle">A reversible heat engine receives heat $Q$ from a reservoir at $T &gt; T_0$ and rejects heat $Q_0$ to the environment.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="grid-template-columns: 1fr 1.15fr;">
+            <div class="card" style="display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="20 0 360 280" width="420">
+                <defs>
+                  <marker id="arrDark" markerHeight="6" markerWidth="6" orient="auto" refX="8" refY="5" viewBox="0 0 10 10">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b2836"></path>
+                  </marker>
+                </defs>
+                <!-- Hot Source -->
+                <rect fill="#fdf3e7" height="44" rx="8" stroke="#c96a1b" stroke-width="2" width="150" x="65" y="12"></rect>
+                <text fill="#9c4d0c" font-size="15" font-weight="700" text-anchor="middle" x="140" y="39">Hot Source (T)</text>
+                <!-- Heat Input Q -->
+                <line marker-end="url(#arrDark)" stroke="#c96a1b" stroke-width="3" x1="140" x2="140" y1="56" y2="96"></line>
+                <text fill="#c96a1b" font-size="16" font-weight="700" x="155" y="82">Q</text>
+                <!-- Reversible Heat Engine -->
+                <circle cx="140" cy="142" fill="#e3ecf5" r="42" stroke="#0f2942" stroke-width="2.5"></circle>
+                <text fill="#0f2942" font-size="13.5" font-weight="700" text-anchor="middle" x="140" y="138">Reversible</text>
+                <text fill="#0f2942" font-size="13.5" font-weight="700" text-anchor="middle" x="140" y="155">Heat Engine</text>
+                <!-- Maximum Work Output W_max -->
+                <line marker-end="url(#arrDark)" stroke="#0d7a71" stroke-width="3" x1="182" x2="255" y1="142" y2="142"></line>
+                <text fill="#0d7a71" font-size="16" font-weight="700" x="265" y="147">W<tspan dy="4" font-size="11.5">max</tspan><tspan dy="-4"> = X</tspan><tspan dy="4" font-size="11.5">Q</tspan></text>
+                <!-- Heat Rejection Q0 -->
+                <line marker-end="url(#arrDark)" stroke="#1e4268" stroke-width="3" x1="140" x2="140" y1="184" y2="222"></line>
+                <text fill="#1e4268" font-size="16" font-weight="700" x="155" y="208">Q₀</text>
+                <!-- Environment Reservoir -->
+                <rect fill="#e6f4f2" height="44" rx="8" stroke="#0d7a71" stroke-width="2" width="150" x="65" y="226"></rect>
+                <text fill="#0d7a71" font-size="15" font-weight="700" text-anchor="middle" x="140" y="253">Environment (T₀)</text>
+              </svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px; justify-content: center;">
+              <div class="card card-navy">
+                <h3>Carnot Efficiency ($\eta_{\text{rev}}$)</h3>
+                <p>Maximum thermal efficiency between reservoirs $T$ and $T_0$:</p>
+                <div class="formula-box">
+                  $$\eta_{\text{rev}} = 1 - \frac{T_0}{T}$$
+                </div>
+              </div>
+              <div class="card card-teal">
+                <h3>Exergy Transfer with Heat ($X_Q$)</h3>
+                <p>Maximum useful work obtainable from heat transfer $Q$ at constant temperature $T$:</p>
+                <div class="formula-box formula-teal">
+                  $$X_Q = W_{\max} = Q \left(1 - \frac{T_0}{T}\right)$$
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>08</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 09 / 24: Maximum Work from 100 kJ of Heat ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Work Potential of Heat</div>
+          <h2 class="slide-title">Maximum work from 100 kJ of heat</h2>
+          <p class="slide-subtitle">Environment temperature fixed at $T_0 = 300\text{ K}$. Higher source temperature yields dramatically higher exergy.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-amber">
+              <span class="badge badge-amber">HIGH-GRADE HEAT · 1000 K</span>
+              <div class="big-num" style="color: var(--amber);">70.2 kJ</div>
+              <div class="formula-box formula-amber">
+                $$\eta_{\text{rev}} = 1 - \frac{300}{1000} = 0.70$$
+                $$X_Q = 100\text{ kJ} \times 0.70 = 70\text{ kJ}$$
+              </div>
+              <p>Over 70% of the thermal energy can be converted into useful work.</p>
+            </div>
+            <div class="card card-crimson">
+              <span class="badge badge-crimson">LOW-GRADE HEAT · 305 K</span>
+              <div class="big-num" style="color: var(--crimson);">1.64 kJ</div>
+              <div class="formula-box formula-crimson">
+                $$\eta_{\text{rev}} = 1 - \frac{300}{305} \approx 0.0164$$
+                $$X_Q = 100\text{ kJ} \times 0.0164 \approx 1.64\text{ kJ}$$
+              </div>
+              <p>Nearly all energy must be rejected as waste heat $Q_0$ to the environment.</p>
+            </div>
+          </div>
+          <div class="callout-bar">
+            For comparison, <strong>100 kJ of electrical work</strong> transfers <strong>100 kJ of exergy</strong>—over 60× more work potential than 100 kJ of warm water heat at 303 K.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>09</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 10 / 24: Exergy of a Closed System ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Closed System</div>
+          <h2 class="slide-title">Exergy of a closed system</h2>
+          <p class="slide-subtitle">Reference state taken at $T_0$ and $p_0$ with the same chemical composition (restricted dead state).</p>
+        </div>
+        <div class="slide-body">
+          <div class="card card-navy" style="padding: 18px 24px;">
+            <span class="badge badge-navy">CLOSED-SYSTEM PHYSICAL EXERGY</span>
+            <div class="formula-box" style="font-size: 20px; margin-top: 10px;">
+              $$X = (U - U_0) + p_0 (V - V_0) - T_0 (S - S_0) + \text{KE} + \text{PE} \qquad \Longrightarrow \qquad \psi = (u - u_0) - T_0(s - s_0) + \frac{c^2}{2} + gz$$
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="card card-navy">
+              <h3>$U - U_0$</h3>
+              <p>Internal-energy change relative to the dead state.</p>
+            </div>
+            <div class="card card-amber">
+              <h3>$+p_0(V - V_0)$</h3>
+              <p>Accounts for surroundings displacement work against $p_0$.</p>
+            </div>
+            <div class="card card-crimson">
+              <h3>$-T_0(S - S_0)$</h3>
+              <p>Accounts for reversible heat rejection with environment at $T_0$.</p>
+            </div>
+            <div class="card card-teal">
+              <h3>$+\text{KE} + \text{PE}$</h3>
+              <p>Measured relative to rest ($c_0=0$) at reference elevation ($z_0=0$).</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>10</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 11 / 24: Exergy of a Flowing Stream ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Flowing Stream</div>
+          <h2 class="slide-title">Exergy of a flowing stream</h2>
+          <p class="slide-subtitle">Enthalpy ($h = u + pv$) automatically incorporates the flow work required to push fluid across a control-volume boundary.</p>
+        </div>
+        <div class="slide-body">
+          <div class="card card-teal" style="padding: 18px 24px;">
+            <span class="badge badge-teal">FLOW EXERGY</span>
+            <div class="formula-box formula-teal" style="font-size: 20px; margin-top: 10px;">
+              $$X_{\text{flow}} = (H - H_0) - T_0 (S - S_0) + \text{KE} + \text{PE} \qquad \Longrightarrow \qquad \psi = (h - h_0) - T_0(s - s_0) + \frac{c^2}{2} + gz$$
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="card card-navy">
+              <h3>Turbine</h3>
+              <p>A drop in stream flow exergy ($\Delta \psi &lt; 0$) supplies positive shaft work output.</p>
+            </div>
+            <div class="card card-teal">
+              <h3>Compressor / Pump</h3>
+              <p>External shaft work input raises the flow exergy ($\Delta \psi &gt; 0$) of the fluid stream.</p>
+            </div>
+            <div class="card card-amber">
+              <h3>Nozzle</h3>
+              <p>Thermal/pressure flow exergy $(h - h_0) - T_0(s - s_0)$ converts into kinetic energy $\frac{1}{2}c^2$.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>11</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 12 / 24: A Reversible Path to the Dead State ==================== -->
+      <section aria-label="A reversible path to the dead state" style="padding-top: 10px;">
+        <img alt="Pressure–specific volume diagram for argon following a reversible adiabatic path to ambient temperature and then an isothermal path to the dead state." src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDIwIiBoZWlnaHQ9IjUzOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIgb3ZlcmZsb3c9ImhpZGRlbiI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjbGlwMCI+PHJlY3QgeD0iODYwIiB5PSI4MSIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI1MzgiLz48L2NsaXBQYXRoPjxyYWRpYWxHcmFkaWVudCBjeD0iMC40MiIgY3k9IjAuNDgiIHI9IjAuNjIiIGZ4PSIwLjM4IiBmeT0iMC40NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMTExLjE3NiAwIDAgMTI4LjQ3MSA2Ni43MDU5IDMwLjQ3MDYpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkQ1QzYiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNGNTlBODAiLz48c3RvcCBvZmZzZXQ9IjAuODUiIHN0b3AtY29sb3I9IiNFMzZENTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5RTMwMjIiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iNTguNDcwNiIgeTE9IjIxLjQxMTgiIHgyPSIyNzUuMDU5IiB5Mj0iMjEuNDExOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDIiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzZCNkQ3MCIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjOTM5NTk4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNkI2RDcwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgeDE9IjE3Ny44ODIiIHkxPSIzMC40NzA2IiB4Mj0iMTc3Ljg4MiIgeTI9IjE1OC45NDEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGwzIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5RTc2NTYiLz48c3RvcCBvZmZzZXQ9IjAuMjIiIHN0b3AtY29sb3I9IiNDRkE4ODIiLz48c3RvcCBvZmZzZXQ9IjAuNTIiIHN0b3AtY29sb3I9IiNFQkQwQjUiLz48c3RvcCBvZmZzZXQ9IjAuODIiIHN0b3AtY29sb3I9IiNDNDlBNzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4QzY1NDYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iMTk5LjI5NCIgeTE9Ijg3LjI5NDEiIHgyPSIxOTkuMjk0IiB5Mj0iMTAyLjk0MSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDQiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhBNjM0NSIvPjxzdG9wIG9mZnNldD0iMC4yNSIgc3RvcC1jb2xvcj0iI0M5OUU3OCIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI0VERDNCOSIvPjxzdG9wIG9mZnNldD0iMC44NSIgc3RvcC1jb2xvcj0iI0JBOEU2OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdENTgzQyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IHgxPSIxMTAuMzUzIiB5MT0iMTY4IiB4Mj0iMTEwLjM1MyIgeTI9IjIzOC44MjQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGw1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGM0E2OEMiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNGOUM3QjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGNUIwOTgiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBjeD0iMC40MiIgY3k9IjAuNCIgcj0iMC41OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDYiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMTExLjE3NiAwIDAgMTExLjE3NiA3MC44MjM1IDI0Ny44ODIpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFM0UxREYiLz48c3RvcCBvZmZzZXQ9IjAuNTgiIHN0b3AtY29sb3I9IiNCOEI3QkEiLz48c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiM4QjhDOTEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3MDcxNzYiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iMTgxLjE3NiIgeTE9IjI4Ny40MTIiIHgyPSIyNTYuMTE4IiB5Mj0iMjg3LjQxMiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YzQTY4QyIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI0Y5QzdCNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y1QjA5OCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IHgxPSIxMTAuMzUzIiB5MT0iMzU5LjA1OSIgeDI9IjExMC4zNTMiIHkyPSI0MjkuMDU5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgc3ByZWFkTWV0aG9kPSJwYWQiIGlkPSJmaWxsOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjNBNjhDIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjRjlDN0I1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjVCMDk4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgY3g9IjAuNSIgY3k9IjAuNDIiIHI9IjAuNTgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGw5IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDIwNi40NzQgMCAwIDk2LjA3NDcgMjcuODU5NiA0MTEuMTE1KSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRThFREZBIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjQzREMUVEIi8+PHN0b3Agb2Zmc2V0PSIwLjg1IiBzdG9wLWNvbG9yPSIjOENBM0QxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNUM3OUI1Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTg2MCAtODEpIj48cGF0aCBkPSJNMCAwIDQyMCAwIDQyMCA3MjAuNTg4IDAgNzIwLjU4OFoiIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik02Ni43MDU5IDMwLjQ3MDYgMTc3Ljg4MiAzMC40NzA2IDE3Ny44ODIgMTU4Ljk0MSA2Ni43MDU5IDE1OC45NDFaIiBmaWxsPSJ1cmwoI2ZpbGwxKSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHBhdGggZD0iTTI3NS4wNTkgMjEuNDExOCA1OC40NzA2IDIxLjQxMTggNTguNDcwNiAxNjcuMTc2IDI3NS4wNTkgMTY3LjE3NiAyNzUuMDU5IDE1OC45NDEgNjYuNzA1OSAxNTguOTQxIDY2LjcwNTkgMzAuNDcwNiAyNzUuMDU5IDMwLjQ3MDZaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsMikiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0xNzcuODgyIDMwLjQ3MDYgMTk5LjI5NCAzMC40NzA2IDE5OS4yOTQgMTU4Ljk0MSAxNzcuODgyIDE1OC45NDFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsMykiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0xOTkuMjk0IDg3LjI5NDEgMjQwLjQ3MSA4Ny4yOTQxQzI0Mi45NDEgOTAuNTg4MiAyNDEuMjk0IDk0LjcwNTkgMjQyLjExOCA5OCAyNDIuOTQxIDEwMC40NzEgMjQxLjI5NCAxMDIuMTE4IDI0MC40NzEgMTAyLjk0MUwxOTkuMjk0IDEwMi45NDFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0idXJsKCNmaWxsNCkiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTUxLjQxMiAxNDcpIj5QPC90ZXh0PjxwYXRoIGQ9Ik0xMDQuNTg4IDY2LjcwNTkgMTI1LjE3NiA3OC4yMzUzIiBzdHJva2U9IiMxMTExMTEiIHN0cm9rZS13aWR0aD0iMS4xNTI5NCIgZmlsbD0iIzExMTExMSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHBhdGggZD0iTTEzMC45NDEgODEuNTI5NCAxMjEuMDU5IDgwLjcwNTkgMTI1LjE3NiA3NC4xMTc2WiIgZmlsbD0iIzExMTExMSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5OTQuMjM1IDE3MSkiPlA8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE3IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAwNi44MSAxNzUpIj4wPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTUxLjQxMiAxOTIpIj5UPC90ZXh0PjxwYXRoIGQ9Ik0xMDQuNTg4IDExMiAxMjUuMTc2IDEyMy41MjkiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIxLjE1Mjk0IiBmaWxsPSIjMTExMTExIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48cGF0aCBkPSJNMTMwLjk0MSAxMjYuODI0IDEyMS4wNTkgMTI2IDEyNS4xNzYgMTE5LjQxMloiIGZpbGw9IiMxMTExMTEiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTk0LjIzNSAyMTYpIj5UPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIxNyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwMDUuNjkgMjIwKSI+MDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwODQgMTQzKSI+UDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTciIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMDk2LjU4IDE0NykiPjA8L3RleHQ+PHBhdGggZD0iTTI1Ni45NDEgOTUuMTE3NiAyOTQgOTUuMTE3NiIgc3Ryb2tlPSIjRDkxRTI2IiBzdHJva2Utd2lkdGg9IjEuOTc2NDciIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0zMDMuMDU5IDk1LjExNzYgMjg5Ljg4MiA5MC41ODgyIDI5Mi4zNTMgOTUuMTE3NiAyODkuODgyIDk5LjY0NzFaIiBmaWxsPSIjRDkxRTI2IiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNCIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDExNjcuMTggMTgyKSI+zrQ8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjQiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTc2LjM2IDE4MikiPlc8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTYiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTkyLjgzIDE4NikiPmI8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTYiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTk5LjQyIDE4NikiPiw8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE2IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIwMi43MSAxODYpIj51c2VmdWw8L3RleHQ+PHBhdGggZD0iTTExOS40MTIgMTY4IDEzMy40MTIgMTY4IDEzMy40MTIgMjI0IDE0Mi40NzEgMjI0IDEyNi40MTIgMjM4LjgyNCAxMTAuMzUzIDIyNCAxMTkuNDEyIDIyNFoiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxLjIzNTI5IiBmaWxsPSJ1cmwoI2ZpbGw1KSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMDEwLjcxIDI4OSkiPs60PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAyMC4yOCAyODkpIj5RPC90ZXh0PjxwYXRoIGQ9Ik0xODIgMzAzLjQ3MUMxODIgMzM0LjE3MSAxNTcuMTEyIDM1OS4wNTkgMTI2LjQxMiAzNTkuMDU5IDk1LjcxMTIgMzU5LjA1OSA3MC44MjM1IDMzNC4xNzEgNzAuODIzNSAzMDMuNDcxIDcwLjgyMzUgMjcyLjc3IDk1LjcxMTIgMjQ3Ljg4MiAxMjYuNDEyIDI0Ny44ODIgMTU3LjExMiAyNDcuODgyIDE4MiAyNzIuNzcgMTgyIDMwMy40NzFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsNikiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk2OC41MzQgMzgwKSI+SGVhdDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5NjEuMTY4IDQwMSkiPmVuZ2luZTwvdGV4dD48cGF0aCBkPSJNMTgxLjE3NiAyOTYuNDcxIDI0MS4yOTQgMjk2LjQ3MSAyNDEuMjk0IDI4Ny40MTIgMjU2LjExOCAzMDMuNDcxIDI0MS4yOTQgMzE5LjUyOSAyNDEuMjk0IDMxMC40NzEgMTgxLjE3NiAzMTAuNDcxWiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEuMjM1MjkiIGZpbGw9InVybCgjZmlsbDcpIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNCIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDExMjIuNzEgMzkwKSI+zrQ8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjQiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTMxLjg5IDM5MCkiPlc8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE2IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTE0OC4zNiAzOTQpIj5IRTwvdGV4dD48cGF0aCBkPSJNMTE5LjQxMiAzNTkuMDU5IDEzMy40MTIgMzU5LjA1OSAxMzMuNDEyIDQxNC4yMzUgMTQyLjQ3MSA0MTQuMjM1IDEyNi40MTIgNDI5LjA1OSAxMTAuMzUzIDQxNC4yMzUgMTE5LjQxMiA0MTQuMjM1WiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEuMjM1MjkiIGZpbGw9InVybCgjZmlsbDgpIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48cGF0aCBkPSJNNTMuNTI5NCA0NDUuNTI5QzQzLjY0NzEgNDI1Ljc2NSA3MCA0MTAuMTE4IDk3LjE3NjUgNDIxLjY0NyAxMTMuNjQ3IDQwNi44MjQgMTUyLjM1MyA0MDcuNjQ3IDE2OCA0MjQuMTE4IDE5NiA0MTUuODgyIDIyNy4yOTQgNDI5Ljg4MiAyMjAuNzA2IDQ0OS42NDcgMjQyLjk0MSA0NjEuMTc2IDIzNy4xNzYgNDg3LjUyOSAyMDkuMTc2IDQ5MC44MjQgMTk5LjI5NCA1MDcuMjk0IDE2MS40MTIgNTEwLjU4OCAxNDQuMTE4IDQ5OS4wNTkgMTIxLjg4MiA1MTIuMjM1IDc5LjA1ODggNTA4Ljk0MSA2Ny41Mjk0IDQ5Mi40NzEgMzIuOTQxMiA0OTUuNzY1IDE4LjExNzYgNDczLjUyOSAzNC41ODgyIDQ1Ny4wNTkgMzEuMjk0MSA0NDkuNjQ3IDQxLjE3NjUgNDQzLjg4MiA1My41Mjk0IDQ0NS41MjlaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0idXJsKCNmaWxsOSkiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTc3LjE4NyA1NDcpIj5UPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIxNyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk4OC42MzcgNTUxKSI+MDwvdGV4dD48dGV4dCBmaWxsPSIjMTg2OEE4IiBmb250LWZhbWlseT0iQXJpYWwsQXJpYWxfTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIxLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTIyLjY4IDY0MCkiPkZJR1VSRSA8L3RleHQ+PHRleHQgZmlsbD0iIzE4NjhBOCIgZm9udC1mYW1pbHk9IkFyaWFsLEFyaWFsX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIyMS41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIwMC40MiA2NDApIj45PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxODY4QTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxBcmlhbF9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMjEuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEyMTEuMjYgNjQwKSI+4oCTPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxODY4QTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxBcmlhbF9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMjEuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEyMjIuMDkgNjQwKSI+MTk8L3RleHQ+PHRleHQgZmlsbD0iIzFFMUUxRSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjIzLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5ODYuNTYzIDY2OSkiPlRoZSA8L3RleHQ+PHRleHQgZmlsbD0iIzFFMUUxRSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwMjEuNDkgNjY5KSI+ZXhlcmd5PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTA3Mi4zNCA2NjkpIj4gb2YgYSBzcGVjaWZpZWQgbWFzcyBhdDwvdGV4dD48dGV4dCBmaWxsPSIjMUUxRTFFIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk3Ny4yMDggNjkzKSI+YSBzcGVjaWZpZWQgc3RhdGUgaXMgdGhlIHVzZWZ1bCB3b3JrPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTkwLjExNiA3MTcpIj50aGF0IGNhbiBiZSBwcm9kdWNlZCBhcyB0aGUgbWFzczwvdGV4dD48dGV4dCBmaWxsPSIjMUUxRTFFIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk4Ny4yNDQgNzQxKSI+dW5kZXJnb2VzIGEgcmV2ZXJzaWJsZSBwcm9jZXNzIHRvPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAyMi44OSA3NjUpIj50aGUgc3RhdGUgb2YgdGhlIGVudmlyb25tZW50PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIzOC45MyA3NjUpIj4uPC90ZXh0PjwvZz48cGF0aCBpZD0iY29tYmluZWQtc3lzdGVtLWJvdW5kYXJ5IiBkPSJNIDU0IDEzIEggMTcxIFEgMTc4IDEzIDE3OCAyMCBWIDE2NSBRIDE3OCAxNzIgMTg1IDE3OCBRIDIwMCAxODggMjAwIDIwNyBWIDM0OSBRIDIwMCAzNzcgMTczIDM3NyBIIDgzIFEgNDUgMzc3IDQ1IDM0MCBWIDIzIFEgNDUgMTMgNTQgMTMgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTAyMDQ2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjggNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"  style="display:block; width:100%; flex:1; min-height:0; object-fit:contain; margin:0;" />
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 13 / 24: Closed-System Exergy from a Single Balance ==================== -->
+      <section class="exergy-derivation">
+        <div class="slide-header">
+          <div class="kicker">Closed-system exergy</div>
+          <h2 class="slide-title">Closed-system exergy from a single balance</h2>
+          <p class="slide-subtitle">Choose the gas and the cyclic reversible heat engine together as one closed system.</p>
+        </div>
+        <div class="slide-body">
+          <div class="derivation-grid">
+            <img alt="Gas in a piston–cylinder coupled to a heat engine and an ambient reservoir." src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDIwIiBoZWlnaHQ9IjUzOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIgb3ZlcmZsb3c9ImhpZGRlbiI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjbGlwMCI+PHJlY3QgeD0iODYwIiB5PSI4MSIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI1MzgiLz48L2NsaXBQYXRoPjxyYWRpYWxHcmFkaWVudCBjeD0iMC40MiIgY3k9IjAuNDgiIHI9IjAuNjIiIGZ4PSIwLjM4IiBmeT0iMC40NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMTExLjE3NiAwIDAgMTI4LjQ3MSA2Ni43MDU5IDMwLjQ3MDYpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkQ1QzYiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNGNTlBODAiLz48c3RvcCBvZmZzZXQ9IjAuODUiIHN0b3AtY29sb3I9IiNFMzZENTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5RTMwMjIiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iNTguNDcwNiIgeTE9IjIxLjQxMTgiIHgyPSIyNzUuMDU5IiB5Mj0iMjEuNDExOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDIiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzZCNkQ3MCIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjOTM5NTk4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNkI2RDcwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgeDE9IjE3Ny44ODIiIHkxPSIzMC40NzA2IiB4Mj0iMTc3Ljg4MiIgeTI9IjE1OC45NDEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGwzIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5RTc2NTYiLz48c3RvcCBvZmZzZXQ9IjAuMjIiIHN0b3AtY29sb3I9IiNDRkE4ODIiLz48c3RvcCBvZmZzZXQ9IjAuNTIiIHN0b3AtY29sb3I9IiNFQkQwQjUiLz48c3RvcCBvZmZzZXQ9IjAuODIiIHN0b3AtY29sb3I9IiNDNDlBNzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4QzY1NDYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iMTk5LjI5NCIgeTE9Ijg3LjI5NDEiIHgyPSIxOTkuMjk0IiB5Mj0iMTAyLjk0MSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDQiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhBNjM0NSIvPjxzdG9wIG9mZnNldD0iMC4yNSIgc3RvcC1jb2xvcj0iI0M5OUU3OCIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI0VERDNCOSIvPjxzdG9wIG9mZnNldD0iMC44NSIgc3RvcC1jb2xvcj0iI0JBOEU2OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdENTgzQyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IHgxPSIxMTAuMzUzIiB5MT0iMTY4IiB4Mj0iMTEwLjM1MyIgeTI9IjIzOC44MjQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGw1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGM0E2OEMiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNGOUM3QjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGNUIwOTgiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBjeD0iMC40MiIgY3k9IjAuNCIgcj0iMC41OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDYiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMTExLjE3NiAwIDAgMTExLjE3NiA3MC44MjM1IDI0Ny44ODIpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFM0UxREYiLz48c3RvcCBvZmZzZXQ9IjAuNTgiIHN0b3AtY29sb3I9IiNCOEI3QkEiLz48c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiM4QjhDOTEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3MDcxNzYiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iMTgxLjE3NiIgeTE9IjI4Ny40MTIiIHgyPSIyNTYuMTE4IiB5Mj0iMjg3LjQxMiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YzQTY4QyIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI0Y5QzdCNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y1QjA5OCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IHgxPSIxMTAuMzUzIiB5MT0iMzU5LjA1OSIgeDI9IjExMC4zNTMiIHkyPSI0MjkuMDU5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgc3ByZWFkTWV0aG9kPSJwYWQiIGlkPSJmaWxsOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjNBNjhDIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjRjlDN0I1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjVCMDk4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgY3g9IjAuNSIgY3k9IjAuNDIiIHI9IjAuNTgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGw5IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDIwNi40NzQgMCAwIDk2LjA3NDcgMjcuODU5NiA0MTEuMTE1KSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRThFREZBIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjQzREMUVEIi8+PHN0b3Agb2Zmc2V0PSIwLjg1IiBzdG9wLWNvbG9yPSIjOENBM0QxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNUM3OUI1Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTg2MCAtODEpIj48cGF0aCBkPSJNMCAwIDQyMCAwIDQyMCA3MjAuNTg4IDAgNzIwLjU4OFoiIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik02Ni43MDU5IDMwLjQ3MDYgMTc3Ljg4MiAzMC40NzA2IDE3Ny44ODIgMTU4Ljk0MSA2Ni43MDU5IDE1OC45NDFaIiBmaWxsPSJ1cmwoI2ZpbGwxKSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHBhdGggZD0iTTI3NS4wNTkgMjEuNDExOCA1OC40NzA2IDIxLjQxMTggNTguNDcwNiAxNjcuMTc2IDI3NS4wNTkgMTY3LjE3NiAyNzUuMDU5IDE1OC45NDEgNjYuNzA1OSAxNTguOTQxIDY2LjcwNTkgMzAuNDcwNiAyNzUuMDU5IDMwLjQ3MDZaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsMikiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0xNzcuODgyIDMwLjQ3MDYgMTk5LjI5NCAzMC40NzA2IDE5OS4yOTQgMTU4Ljk0MSAxNzcuODgyIDE1OC45NDFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsMykiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0xOTkuMjk0IDg3LjI5NDEgMjQwLjQ3MSA4Ny4yOTQxQzI0Mi45NDEgOTAuNTg4MiAyNDEuMjk0IDk0LjcwNTkgMjQyLjExOCA5OCAyNDIuOTQxIDEwMC40NzEgMjQxLjI5NCAxMDIuMTE4IDI0MC40NzEgMTAyLjk0MUwxOTkuMjk0IDEwMi45NDFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0idXJsKCNmaWxsNCkiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTUxLjQxMiAxNDcpIj5QPC90ZXh0PjxwYXRoIGQ9Ik0xMDQuNTg4IDY2LjcwNTkgMTI1LjE3NiA3OC4yMzUzIiBzdHJva2U9IiMxMTExMTEiIHN0cm9rZS13aWR0aD0iMS4xNTI5NCIgZmlsbD0iIzExMTExMSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHBhdGggZD0iTTEzMC45NDEgODEuNTI5NCAxMjEuMDU5IDgwLjcwNTkgMTI1LjE3NiA3NC4xMTc2WiIgZmlsbD0iIzExMTExMSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5OTQuMjM1IDE3MSkiPlA8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE3IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAwNi44MSAxNzUpIj4wPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTUxLjQxMiAxOTIpIj5UPC90ZXh0PjxwYXRoIGQ9Ik0xMDQuNTg4IDExMiAxMjUuMTc2IDEyMy41MjkiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIxLjE1Mjk0IiBmaWxsPSIjMTExMTExIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48cGF0aCBkPSJNMTMwLjk0MSAxMjYuODI0IDEyMS4wNTkgMTI2IDEyNS4xNzYgMTE5LjQxMloiIGZpbGw9IiMxMTExMTEiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTk0LjIzNSAyMTYpIj5UPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIxNyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwMDUuNjkgMjIwKSI+MDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwODQgMTQzKSI+UDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTciIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMDk2LjU4IDE0NykiPjA8L3RleHQ+PHBhdGggZD0iTTI1Ni45NDEgOTUuMTE3NiAyOTQgOTUuMTE3NiIgc3Ryb2tlPSIjRDkxRTI2IiBzdHJva2Utd2lkdGg9IjEuOTc2NDciIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0zMDMuMDU5IDk1LjExNzYgMjg5Ljg4MiA5MC41ODgyIDI5Mi4zNTMgOTUuMTE3NiAyODkuODgyIDk5LjY0NzFaIiBmaWxsPSIjRDkxRTI2IiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNCIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDExNjcuMTggMTgyKSI+zrQ8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjQiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTc2LjM2IDE4MikiPlc8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTYiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTkyLjgzIDE4NikiPmI8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTYiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTk5LjQyIDE4NikiPiw8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE2IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIwMi43MSAxODYpIj51c2VmdWw8L3RleHQ+PHBhdGggZD0iTTExOS40MTIgMTY4IDEzMy40MTIgMTY4IDEzMy40MTIgMjI0IDE0Mi40NzEgMjI0IDEyNi40MTIgMjM4LjgyNCAxMTAuMzUzIDIyNCAxMTkuNDEyIDIyNFoiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxLjIzNTI5IiBmaWxsPSJ1cmwoI2ZpbGw1KSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMDEwLjcxIDI4OSkiPs60PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAyMC4yOCAyODkpIj5RPC90ZXh0PjxwYXRoIGQ9Ik0xODIgMzAzLjQ3MUMxODIgMzM0LjE3MSAxNTcuMTEyIDM1OS4wNTkgMTI2LjQxMiAzNTkuMDU5IDk1LjcxMTIgMzU5LjA1OSA3MC44MjM1IDMzNC4xNzEgNzAuODIzNSAzMDMuNDcxIDcwLjgyMzUgMjcyLjc3IDk1LjcxMTIgMjQ3Ljg4MiAxMjYuNDEyIDI0Ny44ODIgMTU3LjExMiAyNDcuODgyIDE4MiAyNzIuNzcgMTgyIDMwMy40NzFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsNikiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk2OC41MzQgMzgwKSI+SGVhdDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5NjEuMTY4IDQwMSkiPmVuZ2luZTwvdGV4dD48cGF0aCBkPSJNMTgxLjE3NiAyOTYuNDcxIDI0MS4yOTQgMjk2LjQ3MSAyNDEuMjk0IDI4Ny40MTIgMjU2LjExOCAzMDMuNDcxIDI0MS4yOTQgMzE5LjUyOSAyNDEuMjk0IDMxMC40NzEgMTgxLjE3NiAzMTAuNDcxWiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEuMjM1MjkiIGZpbGw9InVybCgjZmlsbDcpIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNCIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDExMjIuNzEgMzkwKSI+zrQ8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjQiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTMxLjg5IDM5MCkiPlc8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE2IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTE0OC4zNiAzOTQpIj5IRTwvdGV4dD48cGF0aCBkPSJNMTE5LjQxMiAzNTkuMDU5IDEzMy40MTIgMzU5LjA1OSAxMzMuNDEyIDQxNC4yMzUgMTQyLjQ3MSA0MTQuMjM1IDEyNi40MTIgNDI5LjA1OSAxMTAuMzUzIDQxNC4yMzUgMTE5LjQxMiA0MTQuMjM1WiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEuMjM1MjkiIGZpbGw9InVybCgjZmlsbDgpIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48cGF0aCBkPSJNNTMuNTI5NCA0NDUuNTI5QzQzLjY0NzEgNDI1Ljc2NSA3MCA0MTAuMTE4IDk3LjE3NjUgNDIxLjY0NyAxMTMuNjQ3IDQwNi44MjQgMTUyLjM1MyA0MDcuNjQ3IDE2OCA0MjQuMTE4IDE5NiA0MTUuODgyIDIyNy4yOTQgNDI5Ljg4MiAyMjAuNzA2IDQ0OS42NDcgMjQyLjk0MSA0NjEuMTc2IDIzNy4xNzYgNDg3LjUyOSAyMDkuMTc2IDQ5MC44MjQgMTk5LjI5NCA1MDcuMjk0IDE2MS40MTIgNTEwLjU4OCAxNDQuMTE4IDQ5OS4wNTkgMTIxLjg4MiA1MTIuMjM1IDc5LjA1ODggNTA4Ljk0MSA2Ny41Mjk0IDQ5Mi40NzEgMzIuOTQxMiA0OTUuNzY1IDE4LjExNzYgNDczLjUyOSAzNC41ODgyIDQ1Ny4wNTkgMzEuMjk0MSA0NDkuNjQ3IDQxLjE3NjUgNDQzLjg4MiA1My41Mjk0IDQ0NS41MjlaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0idXJsKCNmaWxsOSkiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTc3LjE4NyA1NDcpIj5UPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIxNyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk4OC42MzcgNTUxKSI+MDwvdGV4dD48dGV4dCBmaWxsPSIjMTg2OEE4IiBmb250LWZhbWlseT0iQXJpYWwsQXJpYWxfTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIxLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTIyLjY4IDY0MCkiPkZJR1VSRSA8L3RleHQ+PHRleHQgZmlsbD0iIzE4NjhBOCIgZm9udC1mYW1pbHk9IkFyaWFsLEFyaWFsX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIyMS41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIwMC40MiA2NDApIj45PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxODY4QTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxBcmlhbF9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMjEuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEyMTEuMjYgNjQwKSI+4oCTPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxODY4QTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxBcmlhbF9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMjEuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEyMjIuMDkgNjQwKSI+MTk8L3RleHQ+PHRleHQgZmlsbD0iIzFFMUUxRSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjIzLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5ODYuNTYzIDY2OSkiPlRoZSA8L3RleHQ+PHRleHQgZmlsbD0iIzFFMUUxRSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwMjEuNDkgNjY5KSI+ZXhlcmd5PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTA3Mi4zNCA2NjkpIj4gb2YgYSBzcGVjaWZpZWQgbWFzcyBhdDwvdGV4dD48dGV4dCBmaWxsPSIjMUUxRTFFIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk3Ny4yMDggNjkzKSI+YSBzcGVjaWZpZWQgc3RhdGUgaXMgdGhlIHVzZWZ1bCB3b3JrPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTkwLjExNiA3MTcpIj50aGF0IGNhbiBiZSBwcm9kdWNlZCBhcyB0aGUgbWFzczwvdGV4dD48dGV4dCBmaWxsPSIjMUUxRTFFIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk4Ny4yNDQgNzQxKSI+dW5kZXJnb2VzIGEgcmV2ZXJzaWJsZSBwcm9jZXNzIHRvPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAyMi44OSA3NjUpIj50aGUgc3RhdGUgb2YgdGhlIGVudmlyb25tZW50PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIzOC45MyA3NjUpIj4uPC90ZXh0PjwvZz48cGF0aCBpZD0iY29tYmluZWQtc3lzdGVtLWJvdW5kYXJ5IiBkPSJNIDU0IDEzIEggMTcxIFEgMTc4IDEzIDE3OCAyMCBWIDE2NSBRIDE3OCAxNzIgMTg1IDE3OCBRIDIwMCAxODggMjAwIDIwNyBWIDM0OSBRIDIwMCAzNzcgMTczIDM3NyBIIDgzIFEgNDUgMzc3IDQ1IDM0MCBWIDIzIFEgNDUgMTMgNTQgMTMgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTAyMDQ2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjggNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"  style="display:block; width:100%; flex:1; min-height:0; object-fit:contain; margin:0;" />
+            <div class="derivation-steps">
+              <div class="card card-teal">
+                <h3>Which heat crosses the boundary?</h3>
+                <p>The arrow δ<i>Q</i> from the gas to the engine lies inside the combined system. Only heat exchanged with the reservoir at <i>T</i><sub>0</sub> crosses its thermal boundary.</p>
+              </div>
+              <div class="card card-navy">
+                <h3>Use the reversible entropy balance</h3>
+                <p>Over each engine cycle, the engine stores no net entropy or energy. Thus <i>dS</i> and <i>dU</i> are the changes of the gas alone.</p>
+                <div class="eq">δQ<sub>net,in</sub> = T<sub>0</sub> dS</div>
+              </div>
+              <div class="card card-amber">
+                <h3>Find total work, then subtract atmospheric work</h3>
+                <div class="eq">δW<sub>total,out</sub> = δQ<sub>net,in</sub> − dU = T<sub>0</sub> dS − dU</div>
+                <div class="eq">δW<sub>useful,out</sub> = T<sub>0</sub> dS − dU − p<sub>0</sub> dV</div>
+              </div>
+            </div>
+          </div>
+          <div class="derivation-result">
+            <p>Integrate from the initial state to the dead state at fixed <i>T</i><sub>0</sub> and <i>p</i><sub>0</sub>, neglecting kinetic and potential energy.</p>
+            <div class="eq">X = W<sub>useful,max</sub> = (U − U<sub>0</sub>) + p<sub>0</sub>(V − V<sub>0</sub>) − T<sub>0</sub>(S − S<sub>0</sub>)</div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>13</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 14 / 24: Why Is Useful Work Greatest for a Reversible Path? ==================== -->
+      <section class="exergy-derivation">
+        <div class="slide-header">
+          <div class="kicker">Closed-system exergy</div>
+          <h2 class="slide-title">Why is useful work greatest for a reversible path?</h2>
+          <p class="slide-subtitle">Compare paths between the same initial state and the same dead state in an environment at T<sub>0</sub>, p<sub>0</sub>.</p>
+        </div>
+        <div class="slide-body">
+          <div class="derivation-grid">
+            <img alt="Gas in a piston–cylinder coupled to a heat engine and an ambient reservoir." src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDIwIiBoZWlnaHQ9IjUzOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIgb3ZlcmZsb3c9ImhpZGRlbiI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjbGlwMCI+PHJlY3QgeD0iODYwIiB5PSI4MSIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI1MzgiLz48L2NsaXBQYXRoPjxyYWRpYWxHcmFkaWVudCBjeD0iMC40MiIgY3k9IjAuNDgiIHI9IjAuNjIiIGZ4PSIwLjM4IiBmeT0iMC40NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMTExLjE3NiAwIDAgMTI4LjQ3MSA2Ni43MDU5IDMwLjQ3MDYpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkQ1QzYiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNGNTlBODAiLz48c3RvcCBvZmZzZXQ9IjAuODUiIHN0b3AtY29sb3I9IiNFMzZENTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5RTMwMjIiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iNTguNDcwNiIgeTE9IjIxLjQxMTgiIHgyPSIyNzUuMDU5IiB5Mj0iMjEuNDExOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDIiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzZCNkQ3MCIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjOTM5NTk4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNkI2RDcwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgeDE9IjE3Ny44ODIiIHkxPSIzMC40NzA2IiB4Mj0iMTc3Ljg4MiIgeTI9IjE1OC45NDEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGwzIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5RTc2NTYiLz48c3RvcCBvZmZzZXQ9IjAuMjIiIHN0b3AtY29sb3I9IiNDRkE4ODIiLz48c3RvcCBvZmZzZXQ9IjAuNTIiIHN0b3AtY29sb3I9IiNFQkQwQjUiLz48c3RvcCBvZmZzZXQ9IjAuODIiIHN0b3AtY29sb3I9IiNDNDlBNzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4QzY1NDYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iMTk5LjI5NCIgeTE9Ijg3LjI5NDEiIHgyPSIxOTkuMjk0IiB5Mj0iMTAyLjk0MSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDQiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzhBNjM0NSIvPjxzdG9wIG9mZnNldD0iMC4yNSIgc3RvcC1jb2xvcj0iI0M5OUU3OCIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI0VERDNCOSIvPjxzdG9wIG9mZnNldD0iMC44NSIgc3RvcC1jb2xvcj0iI0JBOEU2OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdENTgzQyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IHgxPSIxMTAuMzUzIiB5MT0iMTY4IiB4Mj0iMTEwLjM1MyIgeTI9IjIzOC44MjQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGw1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGM0E2OEMiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNGOUM3QjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGNUIwOTgiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBjeD0iMC40MiIgY3k9IjAuNCIgcj0iMC41OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDYiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMTExLjE3NiAwIDAgMTExLjE3NiA3MC44MjM1IDI0Ny44ODIpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFM0UxREYiLz48c3RvcCBvZmZzZXQ9IjAuNTgiIHN0b3AtY29sb3I9IiNCOEI3QkEiLz48c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiM4QjhDOTEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3MDcxNzYiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCB4MT0iMTgxLjE3NiIgeTE9IjI4Ny40MTIiIHgyPSIyNTYuMTE4IiB5Mj0iMjg3LjQxMiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHNwcmVhZE1ldGhvZD0icGFkIiBpZD0iZmlsbDciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YzQTY4QyIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI0Y5QzdCNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0Y1QjA5OCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IHgxPSIxMTAuMzUzIiB5MT0iMzU5LjA1OSIgeDI9IjExMC4zNTMiIHkyPSI0MjkuMDU5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgc3ByZWFkTWV0aG9kPSJwYWQiIGlkPSJmaWxsOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjNBNjhDIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjRjlDN0I1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjVCMDk4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgY3g9IjAuNSIgY3k9IjAuNDIiIHI9IjAuNTgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBzcHJlYWRNZXRob2Q9InBhZCIgaWQ9ImZpbGw5IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KDIwNi40NzQgMCAwIDk2LjA3NDcgMjcuODU5NiA0MTEuMTE1KSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRThFREZBIi8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjQzREMUVEIi8+PHN0b3Agb2Zmc2V0PSIwLjg1IiBzdG9wLWNvbG9yPSIjOENBM0QxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNUM3OUI1Ii8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTg2MCAtODEpIj48cGF0aCBkPSJNMCAwIDQyMCAwIDQyMCA3MjAuNTg4IDAgNzIwLjU4OFoiIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik02Ni43MDU5IDMwLjQ3MDYgMTc3Ljg4MiAzMC40NzA2IDE3Ny44ODIgMTU4Ljk0MSA2Ni43MDU5IDE1OC45NDFaIiBmaWxsPSJ1cmwoI2ZpbGwxKSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHBhdGggZD0iTTI3NS4wNTkgMjEuNDExOCA1OC40NzA2IDIxLjQxMTggNTguNDcwNiAxNjcuMTc2IDI3NS4wNTkgMTY3LjE3NiAyNzUuMDU5IDE1OC45NDEgNjYuNzA1OSAxNTguOTQxIDY2LjcwNTkgMzAuNDcwNiAyNzUuMDU5IDMwLjQ3MDZaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsMikiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0xNzcuODgyIDMwLjQ3MDYgMTk5LjI5NCAzMC40NzA2IDE5OS4yOTQgMTU4Ljk0MSAxNzcuODgyIDE1OC45NDFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsMykiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0xOTkuMjk0IDg3LjI5NDEgMjQwLjQ3MSA4Ny4yOTQxQzI0Mi45NDEgOTAuNTg4MiAyNDEuMjk0IDk0LjcwNTkgMjQyLjExOCA5OCAyNDIuOTQxIDEwMC40NzEgMjQxLjI5NCAxMDIuMTE4IDI0MC40NzEgMTAyLjk0MUwxOTkuMjk0IDEwMi45NDFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0idXJsKCNmaWxsNCkiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTUxLjQxMiAxNDcpIj5QPC90ZXh0PjxwYXRoIGQ9Ik0xMDQuNTg4IDY2LjcwNTkgMTI1LjE3NiA3OC4yMzUzIiBzdHJva2U9IiMxMTExMTEiIHN0cm9rZS13aWR0aD0iMS4xNTI5NCIgZmlsbD0iIzExMTExMSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHBhdGggZD0iTTEzMC45NDEgODEuNTI5NCAxMjEuMDU5IDgwLjcwNTkgMTI1LjE3NiA3NC4xMTc2WiIgZmlsbD0iIzExMTExMSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5OTQuMjM1IDE3MSkiPlA8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE3IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAwNi44MSAxNzUpIj4wPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTUxLjQxMiAxOTIpIj5UPC90ZXh0PjxwYXRoIGQ9Ik0xMDQuNTg4IDExMiAxMjUuMTc2IDEyMy41MjkiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIxLjE1Mjk0IiBmaWxsPSIjMTExMTExIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48cGF0aCBkPSJNMTMwLjk0MSAxMjYuODI0IDEyMS4wNTkgMTI2IDEyNS4xNzYgMTE5LjQxMloiIGZpbGw9IiMxMTExMTEiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTk0LjIzNSAyMTYpIj5UPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIxNyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwMDUuNjkgMjIwKSI+MDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwODQgMTQzKSI+UDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTciIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMDk2LjU4IDE0NykiPjA8L3RleHQ+PHBhdGggZD0iTTI1Ni45NDEgOTUuMTE3NiAyOTQgOTUuMTE3NiIgc3Ryb2tlPSIjRDkxRTI2IiBzdHJva2Utd2lkdGg9IjEuOTc2NDciIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjxwYXRoIGQ9Ik0zMDMuMDU5IDk1LjExNzYgMjg5Ljg4MiA5MC41ODgyIDI5Mi4zNTMgOTUuMTE3NiAyODkuODgyIDk5LjY0NzFaIiBmaWxsPSIjRDkxRTI2IiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNCIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDExNjcuMTggMTgyKSI+zrQ8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjQiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTc2LjM2IDE4MikiPlc8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTYiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTkyLjgzIDE4NikiPmI8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMTYiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTk5LjQyIDE4NikiPiw8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE2IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIwMi43MSAxODYpIj51c2VmdWw8L3RleHQ+PHBhdGggZD0iTTExOS40MTIgMTY4IDEzMy40MTIgMTY4IDEzMy40MTIgMjI0IDE0Mi40NzEgMjI0IDEyNi40MTIgMjM4LjgyNCAxMTAuMzUzIDIyNCAxMTkuNDEyIDIyNFoiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxLjIzNTI5IiBmaWxsPSJ1cmwoI2ZpbGw1KSIgdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMS4wMDA0MyA4NjAgODEpIi8+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMDEwLjcxIDI4OSkiPs60PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAyMC4yOCAyODkpIj5RPC90ZXh0PjxwYXRoIGQ9Ik0xODIgMzAzLjQ3MUMxODIgMzM0LjE3MSAxNTcuMTEyIDM1OS4wNTkgMTI2LjQxMiAzNTkuMDU5IDk1LjcxMTIgMzU5LjA1OSA3MC44MjM1IDMzNC4xNzEgNzAuODIzNSAzMDMuNDcxIDcwLjgyMzUgMjcyLjc3IDk1LjcxMTIgMjQ3Ljg4MiAxMjYuNDEyIDI0Ny44ODIgMTU3LjExMiAyNDcuODgyIDE4MiAyNzIuNzcgMTgyIDMwMy40NzFaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgZmlsbD0idXJsKCNmaWxsNikiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk2OC41MzQgMzgwKSI+SGVhdDwvdGV4dD48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5NjEuMTY4IDQwMSkiPmVuZ2luZTwvdGV4dD48cGF0aCBkPSJNMTgxLjE3NiAyOTYuNDcxIDI0MS4yOTQgMjk2LjQ3MSAyNDEuMjk0IDI4Ny40MTIgMjU2LjExOCAzMDMuNDcxIDI0MS4yOTQgMzE5LjUyOSAyNDEuMjk0IDMxMC40NzEgMTgxLjE3NiAzMTAuNDcxWiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEuMjM1MjkiIGZpbGw9InVybCgjZmlsbDcpIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48dGV4dCBmaWxsPSIjMTExMTExIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyNCIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDExMjIuNzEgMzkwKSI+zrQ8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjQiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTMxLjg5IDM5MCkiPlc8L3RleHQ+PHRleHQgZmlsbD0iIzExMTExMSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjE2IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTE0OC4zNiAzOTQpIj5IRTwvdGV4dD48cGF0aCBkPSJNMTE5LjQxMiAzNTkuMDU5IDEzMy40MTIgMzU5LjA1OSAxMzMuNDEyIDQxNC4yMzUgMTQyLjQ3MSA0MTQuMjM1IDEyNi40MTIgNDI5LjA1OSAxMTAuMzUzIDQxNC4yMzUgMTE5LjQxMiA0MTQuMjM1WiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEuMjM1MjkiIGZpbGw9InVybCgjZmlsbDgpIiB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxLjAwMDQzIDg2MCA4MSkiLz48cGF0aCBkPSJNNTMuNTI5NCA0NDUuNTI5QzQzLjY0NzEgNDI1Ljc2NSA3MCA0MTAuMTE4IDk3LjE3NjUgNDIxLjY0NyAxMTMuNjQ3IDQwNi44MjQgMTUyLjM1MyA0MDcuNjQ3IDE2OCA0MjQuMTE4IDE5NiA0MTUuODgyIDIyNy4yOTQgNDI5Ljg4MiAyMjAuNzA2IDQ0OS42NDcgMjQyLjk0MSA0NjEuMTc2IDIzNy4xNzYgNDg3LjUyOSAyMDkuMTc2IDQ5MC44MjQgMTk5LjI5NCA1MDcuMjk0IDE2MS40MTIgNTEwLjU4OCAxNDQuMTE4IDQ5OS4wNTkgMTIxLjg4MiA1MTIuMjM1IDc5LjA1ODggNTA4Ljk0MSA2Ny41Mjk0IDQ5Mi40NzEgMzIuOTQxMiA0OTUuNzY1IDE4LjExNzYgNDczLjUyOSAzNC41ODgyIDQ1Ny4wNTkgMzEuMjk0MSA0NDkuNjQ3IDQxLjE3NjUgNDQzLjg4MiA1My41Mjk0IDQ0NS41MjlaIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMS4zMTc2NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0idXJsKCNmaWxsOSkiIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEuMDAwNDMgODYwIDgxKSIvPjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC1zdHlsZT0iaXRhbGljIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjI1IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTc3LjE4NyA1NDcpIj5UPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIxNyIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk4OC42MzcgNTUxKSI+MDwvdGV4dD48dGV4dCBmaWxsPSIjMTg2OEE4IiBmb250LWZhbWlseT0iQXJpYWwsQXJpYWxfTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIxLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSAxMTIyLjY4IDY0MCkiPkZJR1VSRSA8L3RleHQ+PHRleHQgZmlsbD0iIzE4NjhBOCIgZm9udC1mYW1pbHk9IkFyaWFsLEFyaWFsX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIyMS41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIwMC40MiA2NDApIj45PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxODY4QTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxBcmlhbF9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMjEuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEyMTEuMjYgNjQwKSI+4oCTPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxODY4QTgiIGZvbnQtZmFtaWx5PSJBcmlhbCxBcmlhbF9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtc2l6ZT0iMjEuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEyMjIuMDkgNjQwKSI+MTk8L3RleHQ+PHRleHQgZmlsbD0iIzFFMUUxRSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjIzLjUiIHRyYW5zZm9ybT0ibWF0cml4KDAuODIzNTI5IDAgMCAwLjgyMzg4NSA5ODYuNTYzIDY2OSkiPlRoZSA8L3RleHQ+PHRleHQgZmlsbD0iIzFFMUUxRSIgZm9udC1mYW1pbHk9IlRpbWVzIE5ldyBSb21hbixUaW1lcyBOZXcgUm9tYW5fTVNGb250U2VydmljZSxzYW5zLXNlcmlmIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDEwMjEuNDkgNjY5KSI+ZXhlcmd5PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTA3Mi4zNCA2NjkpIj4gb2YgYSBzcGVjaWZpZWQgbWFzcyBhdDwvdGV4dD48dGV4dCBmaWxsPSIjMUUxRTFFIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk3Ny4yMDggNjkzKSI+YSBzcGVjaWZpZWQgc3RhdGUgaXMgdGhlIHVzZWZ1bCB3b3JrPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgOTkwLjExNiA3MTcpIj50aGF0IGNhbiBiZSBwcm9kdWNlZCBhcyB0aGUgbWFzczwvdGV4dD48dGV4dCBmaWxsPSIjMUUxRTFFIiBmb250LWZhbWlseT0iVGltZXMgTmV3IFJvbWFuLFRpbWVzIE5ldyBSb21hbl9NU0ZvbnRTZXJ2aWNlLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZvbnQtc2l6ZT0iMjMuNSIgdHJhbnNmb3JtPSJtYXRyaXgoMC44MjM1MjkgMCAwIDAuODIzODg1IDk4Ny4yNDQgNzQxKSI+dW5kZXJnb2VzIGEgcmV2ZXJzaWJsZSBwcm9jZXNzIHRvPC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTAyMi44OSA3NjUpIj50aGUgc3RhdGUgb2YgdGhlIGVudmlyb25tZW50PC90ZXh0Pjx0ZXh0IGZpbGw9IiMxRTFFMUUiIGZvbnQtZmFtaWx5PSJUaW1lcyBOZXcgUm9tYW4sVGltZXMgTmV3IFJvbWFuX01TRm9udFNlcnZpY2Usc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjQwMCIgZm9udC1zaXplPSIyMy41IiB0cmFuc2Zvcm09Im1hdHJpeCgwLjgyMzUyOSAwIDAgMC44MjM4ODUgMTIzOC45MyA3NjUpIj4uPC90ZXh0PjwvZz48cGF0aCBpZD0iY29tYmluZWQtc3lzdGVtLWJvdW5kYXJ5IiBkPSJNIDU0IDEzIEggMTcxIFEgMTc4IDEzIDE3OCAyMCBWIDE2NSBRIDE3OCAxNzIgMTg1IDE3OCBRIDIwMCAxODggMjAwIDIwNyBWIDM0OSBRIDIwMCAzNzcgMTczIDM3NyBIIDgzIFEgNDUgMzc3IDQ1IDM0MCBWIDIzIFEgNDUgMTMgNTQgMTMgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTAyMDQ2IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjggNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+"  style="display:block; width:100%; flex:1; min-height:0; object-fit:contain; margin:0;" />
+            <div class="derivation-steps">
+              <div class="card card-teal">
+                <h3>The second law limits net heat input</h3>
+                <p>Let <i>Q</i> be heat into the combined system. The environment’s entropy change is −Q/T<sub>0</sub>.</p>
+                <div class="eq">ΔS − Q/T<sub>0</sub> = S<sub>gen</sub> ≥ 0</div>
+                <div class="eq">Q ≤ T<sub>0</sub> ΔS</div>
+                <p>The end states fix ΔS. If ΔS &lt; 0, the reversible path rejects the least heat.</p>
+              </div>
+              <div class="card card-navy">
+                <h3>The first law turns the heat limit into a work limit</h3>
+                <div class="eq">W<sub>out</sub> = Q − ΔU</div>
+                <p>The end states also fix ΔU. Each extra joule of heat rejected reduces work output by one joule. Every path has the same environment displacement work, p<sub>0</sub> ΔV.</p>
+              </div>
+            </div>
+          </div>
+          <div class="derivation-result">
+            <div class="eq">W<sub>u,out</sub> = W<sub>out</sub> − p<sub>0</sub> ΔV = X<sub>1</sub> − T<sub>0</sub>S<sub>gen</sub></div>
+            <p>Only a reversible path has zero total entropy generation and delivers the full initial exergy as useful work.</p>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>14</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 15 / 24: Entropy Generation Destroys Exergy ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Exergy Destruction &amp; Balance</div>
+          <h2 class="slide-title">Entropy generation destroys exergy</h2>
+          <p class="slide-subtitle">Unlike energy, exergy is <strong>not conserved</strong>—every real irreversibility permanently destroys work potential.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-crimson">
+              <span class="badge badge-crimson">GOUY–STODOLA THEOREM</span>
+              <h3 style="margin-top: 10px;">Exergy Destroyed ($X_D$)</h3>
+              <div class="formula-box formula-crimson" style="font-size: 21px;">
+                $$X_D = I = T_0 S_{\text{gen}} \geq 0$$
+              </div>
+              <p><strong>Causes ($S_{\text{gen}} &gt; 0$):</strong> Friction, unrestrained expansion, mixing, finite-$\Delta T$ heat transfer, throttling.<br />
+                 <strong>Reversible limit:</strong> $X_D = 0 \iff S_{\text{gen}} = 0$.</p>
+            </div>
+            <div class="card card-navy">
+              <span class="badge badge-navy">CLOSED-SYSTEM EXERGY BALANCE</span>
+              <h3 style="margin-top: 10px;">From Entropy Balance to Exergy</h3>
+              <div class="formula-box" style="font-size: 16.5px;">
+                $$\Delta S = \int_1^2 \frac{\delta Q}{T_b} + S_{\text{gen}} \;\xrightarrow{\times (-T_0)}\; -T_0\Delta S = -T_0\int_1^2 \frac{\delta Q}{T_b} - T_0 S_{\text{gen}}$$
+                $$\Delta X = \int_1^2 \left(1 - \frac{T_0}{T_b}\right)\delta Q - W_u - X_D$$
+              </div>
+              <p>Exergy change = Exergy in by heat − Useful work out − Exergy destroyed.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>15</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 16 / 24: Exergy Destruction and Lost Work ==================== -->
+      <section class="inserted-slide insert-lost">
+        <div class="slide-header">
+          <div class="kicker">Exergy Balance</div>
+          <h2 class="slide-title">Exergy Destruction and Lost Work</h2>
+          <p class="slide-subtitle">
+            Closed system · Fixed environment ($T_0,p_0$) · Heat exchange only at boundary temperature $T_0$ · Negligible KE and PE changes
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="insert-content">
+            <main class="columns">
+              <!-- Left Column: Step-by-Step Mathematical Derivation -->
+              <div class="panel">
+                <h2>From the first and second laws</h2>
+                <div class="step">
+                  <div class="step-label">1 · Energy balance and useful work</div>
+                  <div class="equation">
+                    $Q=\Delta U+W$<br />
+                    $W_u=W-p_0\Delta V=Q-\Delta U-p_0\Delta V$
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-label">2 · Entropy balance</div>
+                  <div class="equation">
+                    $\Delta S=\dfrac{Q}{T_0}+S_{\mathrm{gen}}$<br />
+                    $Q=T_0(\Delta S-S_{\mathrm{gen}})$
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-label">3 · Substitute and identify the exergy change</div>
+                  <div class="equation">
+                    $W_u=-\underbrace{(\Delta U+p_0\Delta V-T_0\Delta S)}_{X_2-X_1}-T_0S_{\mathrm{gen}}$
+                  </div>
+                </div>
+                <div class="result-box">
+                  $\boxed{W_u=X_1-X_2-T_0S_{\mathrm{gen}}}$
+                </div>
+              </div>
+
+              <!-- Right Column: Visual Comparison Chart -->
+              <div class="panel comparison-card">
+                <h2>Same initial and final states</h2>
+                <svg aria-label="Equal exergy decrease for reversible and irreversible processes; irreversible process delivers less useful work due to exergy destruction." role="img" viewBox="0 0 560 365" xmlns="http://www.w3.org/2000/svg">
+                  <g fill="#172b40" font-family="Arial, Helvetica, sans-serif">
+                    <!-- Top Reference Line -->
+                    <text font-size="19" font-weight="bold" text-anchor="middle" x="280" y="23">
+                      Identical exergy decrease: X₁ − X₂
+                    </text>
+                    <path d="M38 43 H522" stroke="#94a3b8" stroke-dasharray="6 5" stroke-width="1.5"></path>
+                    <!-- Left Bar: Reversible Process -->
+                    <rect fill="#087f78" height="210" rx="5" width="205" x="55" y="50"></rect>
+                    <g fill="#ffffff" text-anchor="middle">
+                      <text font-size="22" font-weight="bold" x="157.5" y="143">Useful work</text>
+                      <text font-size="22" x="157.5" y="173">X₁ − X₂</text>
+                    </g>
+                    <!-- Right Bar: Irreversible Process (Stacked) -->
+                    <rect fill="#087f78" height="210" rx="5" width="205" x="300" y="50"></rect>
+                    <path d="M300 190 H505 V255 Q505 260 500 260 H305 Q300 260 300 255 Z" fill="#e9a14d"></path>
+                    <g fill="#ffffff" text-anchor="middle">
+                      <text font-size="22" font-weight="bold" x="402.5" y="108">Actual work</text>
+                      <text font-size="22" x="402.5" y="138">Wᵤ, irrev</text>
+                    </g>
+                    <g fill="#542d08" text-anchor="middle">
+                      <text font-size="19" font-weight="bold" x="402.5" y="216">Exergy destroyed</text>
+                      <text font-size="22" x="402.5" y="241">T₀ * Sgen</text>
+                    </g>
+                    <!-- X-Axis Labels & Caption -->
+                    <g text-anchor="middle">
+                      <text font-size="23" font-weight="bold" x="157.5" y="289">Reversible</text>
+                      <text font-size="23" font-weight="bold" x="402.5" y="289">Irreversible</text>
+                      <text fill="#526579" font-size="19" x="157.5" y="316">Sgen = 0</text>
+                      <text fill="#526579" font-size="19" x="402.5" y="316">Sgen &gt; 0</text>
+                      <text fill="#526579" font-size="16" x="280" y="350">
+                        Illustrated case: positive useful work in both processes.
+                      </text>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </main>
+
+            <div class="insert-source-footer conclusion">
+              <div>
+                <div class="step-label">Gouy–Stodola theorem</div>
+                <div class="law">$\boxed{W_{\mathrm{lost}}=X_{\mathrm{dest}}=T_0S_{\mathrm{gen}}}$</div>
+                <div class="note">$W_{\mathrm{lost}}=W_{u,\mathrm{rev}}-W_{u,\mathrm{irrev}}$</div>
+              </div>
+              <div class="takeaway">
+                Energy is conserved, but <strong>irreversibility destroys its capacity to produce useful work.</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>16</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 17 / 24: Closed-System Exergy Balance ==================== -->
+      <section class="inserted-slide insert-closed">
+        <div class="slide-header">
+          <div class="kicker">Exergy Balance</div>
+          <h2 class="slide-title">Closed-System Exergy Balance</h2>
+          <p class="slide-subtitle">
+            Fixed environment ($T_0,p_0$) · Fixed composition · Negligible kinetic and potential energy changes · Heat in and work out are positive
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="insert-content">
+            <main class="columns">
+              <!-- Left Column: Step-by-Step Mathematical Derivation -->
+              <div class="panel">
+                <div class="step">
+                  <div class="step-label">1 · Energy balance</div>
+                  <div class="equation">
+                    $\Delta U=Q-W,\qquad W_u=W-p_0\Delta V$<br />
+                    $\Delta U+p_0\Delta V=Q-W_u$
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-label">2 · Entropy balance</div>
+                  <div class="equation">
+                    $\Delta S=\displaystyle\int_1^2\frac{\delta Q}{T_b}+S_{\mathrm{gen}}$<br />
+                    $-T_0\Delta S=-T_0\displaystyle\int_1^2\frac{\delta Q}{T_b}-T_0S_{\mathrm{gen}}$
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-label">3 · Combine the balances using the exergy definition</div>
+                  <div class="equation">
+                    $\Delta X=\underbrace{\Delta U+p_0\Delta V}_{\text{Energy balance}}\underbrace{-T_0\Delta S}_{\text{Entropy balance}}$<br />
+                    $\phantom{\Delta X}=Q-W_u-T_0\displaystyle\int_1^2\frac{\delta Q}{T_b}-T_0S_{\mathrm{gen}}$
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Physical Interpretation Diagram -->
+              <div class="panel comparison-card">
+                <h2>Physical interpretation</h2>
+                <svg aria-label="Exergy enters by heat, leaves by useful work, and is destroyed inside a closed system." role="img" viewBox="0 0 540 330" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="arrow-heat" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4">
+                      <path d="M0 0 L8 4 L0 8Z" fill="#c76a16"></path>
+                    </marker>
+                    <marker id="arrow-work" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4">
+                      <path d="M0 0 L8 4 L0 8Z" fill="#087f78"></path>
+                    </marker>
+                  </defs>
+                  <g fill="#172b40" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+                    <!-- Environment Boundary Label -->
+                    <text fill="#526579" font-size="19" x="270" y="23">
+                      Specified environment (T₀, p₀)
+                    </text>
+                    <!-- Closed System Boundary -->
+                    <rect fill="#f6f9fc" height="258" rx="12" stroke="#64748b" stroke-dasharray="7 5" stroke-width="2" width="248" x="146" y="44"></rect>
+                    <text font-size="20" font-weight="bold" x="270" y="72">Closed system</text>
+                    <!-- Stored Exergy Change -->
+                    <text font-size="30" font-weight="bold" x="270" y="133">ΔX = X₂ − X₁</text>
+                    <text font-size="18" x="270" y="159">Stored exergy change</text>
+                    <!-- Heat Exergy Input Arrow -->
+                    <path d="M13 124 H143" marker-end="url(#arrow-heat)" stroke="#c76a16" stroke-width="4"></path>
+                    <text fill="#c76a16" font-size="25" x="75" y="102">
+                      X<tspan baseline-shift="sub" font-size="16">Q</tspan>
+                    </text>
+                    <text font-size="17" x="75" y="151">Heat exergy</text>
+                    <!-- Useful Work Output Arrow -->
+                    <path d="M395 124 H527" marker-end="url(#arrow-work)" stroke="#087f78" stroke-width="4"></path>
+                    <text fill="#087f78" font-size="25" x="463" y="102">
+                      W<tspan baseline-shift="sub" font-size="16">u</tspan>
+                    </text>
+                    <text font-size="17" x="465" y="151">Useful work</text>
+                    <!-- Internal Exergy Destruction Box -->
+                    <rect fill="#fce9e7" height="77" rx="7" stroke="#c34a3b" width="214" x="163" y="204"></rect>
+                    <text fill="#b43d30" font-size="23" font-weight="bold" x="270" y="234">
+                      X<tspan baseline-shift="sub" font-size="15">D</tspan> = T₀ S<tspan baseline-shift="sub" font-size="15">gen</tspan>
+                    </text>
+                    <text fill="#b43d30" font-size="18" x="270" y="261">Exergy destruction</text>
+                  </g>
+                </svg>
+                <div class="diagram-note">
+                  $T_b$: absolute temperature at the heat-transfer boundary. Arrows indicate the positive directions; destruction occurs inside the system.
+                </div>
+              </div>
+            </main>
+
+            <div class="insert-source-footer conclusion">
+              <div class="final-equation">
+                $\Delta X=\underbrace{\displaystyle\int_1^2\left(1-\frac{T_0}{T_b}\right)\delta Q}_{\text{Exergy transfer by heat}}-\underbrace{W_u}_{\text{Exergy transfer by work}}-\underbrace{T_0S_{\mathrm{gen}}}_{\text{Exergy destruction}}$
+              </div>
+              <div class="compact-equation">$\Delta X=X_Q-W_u-X_D$</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>17</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 18 / 24: Comparison of the Three Balance Equations ==================== -->
+      <section class="inserted-slide insert-three">
+        <div class="slide-header">
+          <div class="kicker">Exergy Balance</div>
+          <h2 class="slide-title">Comparison of the Three Balance Equations</h2>
+          <p class="slide-subtitle">
+            Closed system · Fixed environment ($T_0,p_0$) · Constant heat-transfer boundary temperature $T_b$<br />
+            Fixed composition · Negligible kinetic and potential energy changes · Heat in and work out are positive
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="insert-content">
+            <main>
+              <table class="balance-table">
+                <colgroup>
+                  <col />
+                  <col />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Balance</th>
+                    <th>Equation</th>
+                    <th>Physical principle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="balance-name">Energy balance</td>
+                    <td><span class="equation">$\Delta U=Q-W$</span></td>
+                    <td><div class="principle">Energy is <span class="status-conserved">conserved.</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="balance-name">Entropy balance</td>
+                    <td><span class="equation">$\displaystyle\Delta S=\frac{Q}{T_b}+S_{\mathrm{gen}}$</span></td>
+                    <td><div class="principle">Entropy can be <span class="status-generated">generated</span> but cannot be destroyed.</div></td>
+                  </tr>
+                  <tr>
+                    <td class="balance-name">Exergy balance</td>
+                    <td><span class="equation">$\displaystyle\Delta X=\left(1-\frac{T_0}{T_b}\right)Q-W_u-T_0S_{\mathrm{gen}}$</span></td>
+                    <td><div class="principle">Exergy can be <span class="status-destroyed">destroyed</span> but cannot be generated.</div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </main>
+
+            <div class="insert-source-footer">
+              <div class="note">
+                $W_u=W-p_0\Delta V$ (useful work) &nbsp; · &nbsp; $S_{\mathrm{gen}}\geq0$ (entropy generation) &nbsp; · &nbsp; $X_D=T_0S_{\mathrm{gen}}$ (exergy destruction)
+              </div>
+              <div class="takeaway">
+                <small class="takeaway-label">KEY TAKEAWAY</small>
+                The exergy balance is obtained by combining the energy balance and the entropy balance for a specified environment.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>18</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 19 / 24: Two Ways to Cool a Rigid Tank ==================== -->
+      <section class="inserted-slide insert-cool">
+        <div class="slide-header">
+          <div class="kicker">EXERGY · EXAMPLE 1/3</div>
+          <h2 class="slide-title">Two Ways to Cool a Rigid Tank</h2>
+          <p class="slide-subtitle">
+            1 kg of ideal-gas air · $c_v=0.718\ \mathrm{kJ/(kg\,K)}$ (constant) · $T_0=300\ \mathrm K$ · $T_1=600\ \mathrm K$, $T_2=300\ \mathrm K$
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="insert-content">
+            <main>
+              <svg aria-label="Two cooling methods: reversible engine and direct heat transfer to environment" role="img" viewBox="0 0 1180 490">
+                <defs>
+                  <marker id="arrow-orange" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10">
+                    <path d="M0 0 L10 5 L0 10 Z" fill="#c76a16"></path>
+                  </marker>
+                  <marker id="arrow-blue" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10">
+                    <path d="M0 0 L10 5 L0 10 Z" fill="#447bb5"></path>
+                  </marker>
+                  <marker id="arrow-teal" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10">
+                    <path d="M0 0 L10 5 L0 10 Z" fill="#087f78"></path>
+                  </marker>
+                </defs>
+                <g fill="#172b40" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+                  <!-- Column Headers -->
+                  <text fill="#087f78" font-size="29" font-weight="bold" x="295" y="38">A · Reversible cooling</text>
+                  <text fill="#b43d30" font-size="29" font-weight="bold" x="885" y="38">B · Direct cooling</text>
+                  <!-- Composite System Dashed Boundaries -->
+                  <rect fill="#ffffff" height="340" rx="12" stroke="#526579" stroke-dasharray="9 6" stroke-width="2" width="460" x="65" y="58"></rect>
+                  <rect fill="#ffffff" height="340" rx="12" stroke="#526579" stroke-dasharray="9 6" stroke-width="2" width="460" x="655" y="58"></rect>
+                  <!-- Rigid Tanks (600 K -> 300 K) -->
+                  <g fill="#fff1df" stroke="#c76a16" stroke-width="2">
+                    <rect height="96" rx="8" width="300" x="145" y="85"></rect>
+                    <rect height="96" rx="8" width="300" x="735" y="85"></rect>
+                  </g>
+                  <g font-size="25" font-weight="bold">
+                    <text x="295" y="117">Rigid tank</text>
+                    <text x="885" y="117">Rigid tank</text>
+                  </g>
+                  <g fill="#c76a16" font-size="25">
+                    <text x="295" y="152">600 K → 300 K</text>
+                    <text x="885" y="152">600 K → 300 K</text>
+                  </g>
+                  <!-- Process A: Heat Engine & Work Output -->
+                  <path d="M295 182 V227" marker-end="url(#arrow-orange)" stroke="#c76a16" stroke-width="4"></path>
+                  <text font-size="21" text-anchor="start" x="315" y="212">Heat</text>
+                  <circle cx="295" cy="285" fill="#e5f3f0" r="55" stroke="#087f78" stroke-width="2"></circle>
+                  <text font-size="20" x="295" y="276">Reversible</text>
+                  <text font-size="20" x="295" y="302">heat engine</text>
+                  <path d="M350 285 H575" marker-end="url(#arrow-teal)" stroke="#087f78" stroke-width="4"></path>
+                  <text fill="#087f78" font-size="24" x="455" y="268">Wₐ</text>
+                  <path d="M295 340 V429" marker-end="url(#arrow-blue)" stroke="#447bb5" stroke-width="4"></path>
+                  <text fill="#447bb5" font-size="22" text-anchor="start" x="314" y="374">Qₗ,ₐ</text>
+                  <!-- Process B: Direct Heat Rejection -->
+                  <path d="M885 182 V429" marker-end="url(#arrow-blue)" stroke="#447bb5" stroke-width="4"></path>
+                  <text fill="#b43d30" font-size="23" text-anchor="start" x="900" y="265">Finite ΔT</text>
+                  <text font-size="23" text-anchor="start" x="900" y="295">W = 0</text>
+                  <text fill="#447bb5" font-size="22" text-anchor="start" x="900" y="375">Qₗ,ᵦ</text>
+                  <!-- Environment Reservoir -->
+                  <rect fill="#e7f0fa" height="48" rx="7" stroke="#447bb5" width="1050" x="65" y="432"></rect>
+                  <text fill="#295f96" font-size="25" font-weight="bold" x="590" y="464">Environment · T₀ = 300 K</text>
+                </g>
+              </svg>
+            </main>
+
+            <div class="insert-source-footer">
+              <div class="note-text">
+                Dashed boundaries include the cyclic engine or the irreversible heat-transfer region. Heat crosses the outer thermal boundary at $T_0$. The engine adapts reversibly to the falling gas temperature.
+              </div>
+              <div class="takeaway">
+                Same gas states; same net volume change ($\Delta V=0$). Hence $W_u=W$.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>19</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 20 / 24: Same States, Different Work Output ==================== -->
+      <section class="inserted-slide insert-cool" data-slide="20">
+        <div class="slide-header">
+          <div class="kicker">EXERGY · EXAMPLE 2/3</div>
+          <h2 class="slide-title">Same States, Different Work Output</h2>
+          <p class="slide-subtitle">
+            Heat rejected $Q_L$ and work output $W$ are positive magnitudes. Neglect kinetic and potential energy changes; auxiliary devices have no net state change.
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="insert-content">
+            <main>
+              <!-- Shared Property Changes -->
+              <div class="common-states-box">
+                <h2>State changes — identical for both processes</h2>
+                <div class="equation">$\Delta U=mc_v(T_2-T_1)=-215.40\ \mathrm{kJ}$</div>
+                <div class="equation">$\Delta S=mc_v\ln(T_2/T_1)=-0.49768\ \mathrm{kJ/K}$</div>
+                <div class="equation">$\Delta X=\Delta U-T_0\Delta S=\boxed{-66.10\ \mathrm{kJ}}$</div>
+              </div>
+
+              <!-- Process A vs. Process B Calculations -->
+              <div class="columns">
+                <div class="panel">
+                  <h2 class="text-teal">A · Reversible cooling</h2>
+                  <div class="equation">$S_{\mathrm{gen,A}}=0,\quad X_{D,A}=0$</div>
+                  <div class="equation">$\Delta X=-W_A$</div>
+                  <div class="equation">$\boxed{W_A=66.10\ \mathrm{kJ}}$</div>
+                  <div class="equation">$Q_{L,A}=-\Delta U-W_A$</div>
+                  <div class="equation">$Q_{L,A}=149.30\ \mathrm{kJ}$</div>
+                </div>
+
+                <div class="panel">
+                  <h2 class="text-red">B · Direct cooling</h2>
+                  <div class="equation">$W_B=0,\quad Q_{L,B}=215.40\ \mathrm{kJ}$</div>
+                  <div class="equation">$S_{\mathrm{gen,B}}=\Delta S+Q_{L,B}/T_0$</div>
+                  <div class="equation">$S_{\mathrm{gen,B}}=0.22032\ \mathrm{kJ/K}$</div>
+                  <div class="equation">$X_{D,B}=T_0S_{\mathrm{gen,B}}$</div>
+                  <div class="equation">$\boxed{X_{D,B}=66.10\ \mathrm{kJ}}$</div>
+                </div>
+              </div>
+            </main>
+
+            <div class="insert-source-footer note-text">
+              For both composite systems, $X_Q=0$ because the external heat transfer occurs at $T_0$.
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>20</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 21 / 24: Energy Conserved, Exergy Destroyed, Entropy Generated ==================== -->
+      <section class="inserted-slide insert-cool">
+        <div class="slide-header">
+          <div class="kicker">EXERGY · EXAMPLE 3/3</div>
+          <h2 class="slide-title">Energy Conserved, Exergy Destroyed, Entropy Generated.</h2>
+          <p class="slide-subtitle">
+            Identical state changes: $\Delta U=-215.40\ \mathrm{kJ}$ and $\Delta X=-66.10\ \mathrm{kJ}$.
+          </p>
+        </div>
+        <div class="slide-body">
+          <div class="insert-content">
+            <main>
+              <div class="columns chart-section">
+                <!-- Energy Balance Bar Chart -->
+                <div class="panel">
+                  <h2>Energy balance</h2>
+                  <p class="note-text">Energy released: 215.40 kJ</p>
+                  <div class="bar-label">Reversible</div>
+                  <div class="bar-track">
+                    <span class="bar-segment segment-work ratio-work">66.10</span>
+                    <span class="bar-segment segment-heat ratio-heat">149.30</span>
+                  </div>
+                  <div class="bar-label">Irreversible</div>
+                  <div class="bar-track">
+                    <span class="bar-segment segment-heat ratio-full">215.40</span>
+                  </div>
+                  <p class="chart-legend">
+                    <strong class="text-teal">Useful work</strong> · <strong>Heat rejected (blue)</strong>
+                  </p>
+                  <p class="equation">$-\Delta U=W+Q_L$</p>
+                </div>
+
+                <!-- Exergy Balance Bar Chart -->
+                <div class="panel">
+                  <h2>Exergy balance</h2>
+                  <p class="note-text">Exergy decrease: 66.10 kJ</p>
+                  <div class="bar-label">Reversible</div>
+                  <div class="bar-track">
+                    <span class="bar-segment segment-work ratio-full">Useful work: 66.10</span>
+                  </div>
+                  <div class="bar-label">Irreversible</div>
+                  <div class="bar-track">
+                    <span class="bar-segment segment-loss ratio-full">Exergy destroyed: 66.10</span>
+                  </div>
+                  <p class="chart-legend">
+                    <strong class="text-teal">Useful work</strong> · <strong class="text-red">Exergy destroyed</strong>
+                  </p>
+                  <p class="equation">$-\Delta X=W+X_D$</p>
+                </div>
+              </div>
+            </main>
+
+            <div class="insert-source-footer">
+              <div class="result-equation">
+                $\boxed{W_{\mathrm{lost}}=W_A-W_B=X_D=T_0S_{\mathrm{gen,B}}=66.10\ \mathrm{kJ}}$
+              </div>
+              <div class="takeaway">
+                The energy is not lost. Its potential to produce useful work is lost.
+              </div>
+              <p class="note-text">
+                The comparison holds because the initial and final states and net heat-exergy transfers are identical.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>21</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 22 / 24: Reversible and Actual Useful Work ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Reversible Benchmark</div>
+          <h2 class="slide-title">Reversible and actual useful work</h2>
+          <p class="slide-subtitle">Comparing actual device performance against an ideal reversible process between the same end states.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-teal">
+              <span class="badge badge-teal">WORK-PRODUCING DEVICE</span>
+              <h3 style="margin-top: 10px;">Turbines, Engines, Expanders</h3>
+              <div class="formula-box formula-teal">
+                $$I = \left|W_{u,\text{rev}}\right| - \left|W_{u,\text{actual}}\right| \geq 0$$
+              </div>
+              <p>Irreversibility reduces the useful work delivered ($W_{u,\text{actual}} \leq W_{u,\text{rev}}$).</p>
+            </div>
+            <div class="card card-amber">
+              <span class="badge badge-amber">WORK-CONSUMING DEVICE</span>
+              <h3 style="margin-top: 10px;">Compressors, Pumps, Mixers</h3>
+              <div class="formula-box formula-amber">
+                $$I = \left|W_{u,\text{actual}}\right| - \left|W_{u,\text{rev}}\right| \geq 0$$
+              </div>
+              <p>Irreversibility requires extra useful work input ($W_{u,\text{actual}} \geq W_{u,\text{rev}}$).</p>
+            </div>
+          </div>
+          <div class="callout-bar">
+            Benchmark basis: Both processes share the <strong>same initial state</strong>, <strong>same final state</strong>, and the <strong>same net exergy transfer with heat</strong>.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>22</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 23 / 24: Second-Law (Exergetic) Efficiency ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Second-Law Efficiency</div>
+          <h2 class="slide-title">Second-law (exergetic) efficiency $\eta_{\text{II}}$</h2>
+          <p class="slide-subtitle">Measures how closely an actual device approaches the reversible benchmark under the same task and constraints.</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-navy">
+              <span class="badge badge-navy">HEAT ENGINE</span>
+              <h3 style="margin-top: 10px;">Thermal vs. Carnot</h3>
+              <div class="formula-box" style="font-size: 20px;">
+                $$\eta_{\text{II}} = \frac{\eta_{\text{actual}}}{\eta_{\text{rev}}}$$
+              </div>
+              <p>Uses the Carnot efficiency $\eta_{\text{rev}} = 1 - T_0/T$ between the same two reservoirs.</p>
+            </div>
+            <div class="card card-teal">
+              <span class="badge badge-teal">WORK-PRODUCING</span>
+              <h3 style="margin-top: 10px;">Turbines &amp; Expanders</h3>
+              <div class="formula-box formula-teal" style="font-size: 20px;">
+                $$\eta_{\text{II}} = \frac{W_{u,\text{actual}}}{W_{u,\text{rev}}}$$
+              </div>
+              <p>Ratio of actual useful work output to maximum reversible useful work output.</p>
+            </div>
+            <div class="card card-amber">
+              <span class="badge badge-amber">WORK-CONSUMING</span>
+              <h3 style="margin-top: 10px;">Compressors &amp; Pumps</h3>
+              <div class="formula-box formula-amber" style="font-size: 20px;">
+                $$\eta_{\text{II}} = \frac{W_{u,\text{rev}}}{W_{u,\text{actual}}}$$
+              </div>
+              <p>Ratio of minimum reversible work input to actual useful work input ($0 \leq \eta_{\text{II}} \leq 1$).</p>
+            </div>
+          </div>
+          <div class="callout-bar">
+            Note: All ratios above use <strong>positive input and output magnitudes</strong>, ensuring $0 \leq \eta_{\text{II}} \leq 1$.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>ENGINEERING THERMODYNAMICS | EXERGY</span>
+          <span>23</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 24 / 24: What Should We Remember About Exergy? ==================== -->
+      <section>
+        <div class="slide-header">
+          <div class="kicker">Take-Home Messages</div>
+          <h2 class="slide-title">What should we remember about exergy?</h2>
+          <p class="slide-subtitle">Core principles for engineering thermodynamics analysis</p>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2" style="gap: 14px;">
+            <div class="card card-navy">
+              <h3>1. Specify the reference environment first.</h3>
+              <p>For physical exergy, specify the ambient temperature $T_0$ and pressure $p_0$.</p>
+            </div>
+            <div class="card card-teal">
+              <h3>2. For a fixed reference environment, exergy is a state property.</h3>
+              <p>The initial state determines the maximum useful work obtainable as the system reaches the dead state.</p>
+            </div>
+            <div class="card card-amber">
+              <h3>3. Closed-system exergy is zero at the dead state and positive away from it.</h3>
+              <p>A positive exergy means the system can deliver net useful work. The actual work obtained depends on the process.</p>
+            </div>
+            <div class="card card-teal">
+              <h3>4. Work &amp; Mechanical Energy = 100%</h3>
+              <p>Useful work carries exergy 1-for-1; kinetic energy ($\frac{1}{2}mc^2$) and potential energy ($mgz$) are fully available.</p>
+            </div>
+            <div class="card card-amber">
+              <h3>5. Heat Exergy Factor: $1 - T_0/T$</h3>
+              <p>At $T &gt; T_0$, only the Carnot fraction of heat transfer $Q$ represents work potential.</p>
+            </div>
+            <div class="card card-crimson">
+              <h3>6. Irreversibility Destroys Exergy</h3>
+              <p>Entropy generation permanently destroys work potential via $X_D = T_0 S_{\text{gen}}$.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Further reading: Çengel et al., Thermodynamics: An Engineering Approach, 10th ed., Exergy.</span>
+          <span>24</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/math/math.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: false,
+      width: 1280,
+      height: 720,
+      margin: 0.04,
+      transition: 'slide',
+      plugins: [ RevealMath.KaTeX ]
+    });
+  </script>
+</body>
+</html>
